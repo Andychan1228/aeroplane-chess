@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#083e36">
+<title>開枱啦！</title>
+<meta name="description" content="香港人嘅同機遊戲室。13 款麻雀、棋類、啤牌同派對遊戲，1 至 12 人玩，內附玩法同計分。">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="club.png">
+<link rel="apple-touch-icon" href="club.png">
+<style>:root{--paper:#fff8e7;--gold:#ffd370;--ink:#103e35;--teal:#067963;--muted:#62776b;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;line-height:1.45;background:radial-gradient(ellipse at 50% 30%,#176854 0,#08473c 45%,#052f2b 90%) fixed;color:var(--paper);font-family:"PingFang HK","PingFang TC","Microsoft JhengHei","Noto Sans CJK HK",system-ui,sans-serif;font-weight:600;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,a{cursor:pointer;user-select:none;text-decoration:none;font:inherit;color:inherit;outline-offset:4px}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:none;border:none;padding:0;line-height:1.35;transition:filter .12s,transform .12s}
+button:active:not(:disabled),a:active{transform:translateY(2px)}
+:focus-visible{outline:3px solid #d29025}
+button:disabled{cursor:default}
+h1,h2,h3,p{margin:0}
+svg{display:block}
+small{font-size:13px}
+#harbour{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:-1}
+#harbour:before{content:"";position:absolute;inset:0;opacity:.055;background-image:repeating-radial-gradient(circle at center,#e7ffd8 0 1.3px,transparent 1.4px 8px, #e7ffd8 8.2px 9px,transparent 9.2px 13px);background-size:65px 65px;mask-image:linear-gradient(#0004,transparent 50%)}
+#harbour svg{width:100%;height:min(39vh,400px);position:absolute;inset:auto 0 0;opacity:.7}
+.hall{width:min(1100px,94%);margin:auto;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:38px 0 25px}
+header,nav,h1,.line,.cap,.sheetHead,.roomHead,.moves,footer,footer span,.launchers,.actionRow,.profile,.lastplay,.fanned,.set,.chips,.endedRack,.cover,.ownSets{display:flex;align-items:center}
+header,.cap,.line,.sheetHead,.roomHead,.moves{justify-content:space-between}
+header{margin-bottom:32px}
+nav{gap:11px}h1{gap:14px;font-size:clamp(30px,3vw,43px);font-weight:900;letter-spacing:2px;line-height:1.15;text-shadow:0 4px 1px #052d2b;transform:skew(-5deg);-webkit-text-stroke:1px}
+.sign{color:var(--gold);margin-left:-15px}
+.icon{width:21px;height:21px;flex:none}
+.t{width:var(--w,30px);display:inline-flex;aspect-ratio:3/4;flex:none;align-self:center;vertical-align:middle;background:linear-gradient(145deg,#fffdf2,#fff7df);border-radius:12% / 9%;box-shadow:inset 0 0 0 1px #fffc,0 calc(var(--w,30px)*.065) 0 #dbcb9d,0 calc(var(--w,30px)*.12) 0 #239579,0 calc(var(--w,30px)*.15) calc(var(--w,30px)*.065) #10191075;padding:0;position:relative;pointer-events:none;overflow:hidden}
+.mj-face{width:100%;height:100%;position:absolute;inset:0}
+.t[aria-hidden]{background:#339374;box-shadow:inset 0 0 0 1px #66cbaa,0 2px 0 #ece0b4}
+.brand{--w:37px;display:flex;align-items:center;transform:skew(5deg);padding:0 3px 5px 5px}
+.brand .t:first-child{rotate:-15deg}.brand .t:nth-child(2){rotate:11deg;margin-left:-7px}
+.tool,.tablehelp{background:#042a2659;border-radius:14px;border:1px solid #d3ffdf3d;font-size:16px;height:44px;min-width:44px;padding:0 14px}
+.tool:has(.icon:only-child){padding:0 11px}
+.lobby{display:grid;grid-template-columns:1.8fr 1fr;gap:28px}
+.games{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr .63fr;gap:18px;min-width:0}
+.game{border-radius:24px;position:relative;text-align:left;overflow:hidden;isolation:isolate;display:block;min-width:0;border:1px solid #f9f7dd38;box-shadow:inset 0 2px 1px #fff3,0 5px 0 #011f1c70,0 12px 23px -12px #00231fd1;color:white}
+.game:before{content:"";position:absolute;inset:0;background:repeating-radial-gradient(circle at 79% 135%,transparent 0 15px,#fffdc214 16px 17px);pointer-events:none;mask-image:linear-gradient(105deg,transparent 12%,#000)}
+.game:after{content:"";position:absolute;inset:0;border:3px solid transparent;pointer-events:none;border-radius:inherit}
+.game[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold),0 7px 0 #001f1969,0 0 22px #fdce5122}
+.game[aria-pressed=true]:after{border-color:var(--gold);border-width:2px}
+.c-hk{background:linear-gradient(115deg,#006d54,#13a687)}
+.c-new{background:linear-gradient(115deg,#344180,#536fc5)}
+.c-horse{background:linear-gradient(115deg,#a0432a,#de7446)}
+.c-tw{background:linear-gradient(115deg,#723769,#b35d8a)}
+.c-flight{background:linear-gradient(115deg,#126199,#4ab1d9);grid-column:1/-1;display:flex;align-items:center;min-height:106px}
+.word{position:absolute;left:23px;top:23px;z-index:1;text-shadow:0 3px 4px #0d20222b;line-height:1.28}
+.word strong{font-size:clamp(21px,2.2vw,30px);font-weight:850;letter-spacing:1px;display:block;margin-bottom:7px;-webkit-text-stroke:.35px}
+.word span{font-size:15px;color:#fffef2dd;font-weight:600}
+.c-flight .word{top:auto}
+.game .tick,.game .go{position:absolute;left:23px;bottom:21px;display:grid;place-items:center;background:var(--gold);width:31px;height:31px;border-radius:50%;color:#004439;visibility:hidden;z-index:2}
+.game[aria-pressed=true] .tick{visibility:visible}
+.game .go{visibility:visible;left:auto;bottom:auto;right:24px;width:42px;height:42px;background:#fff;color:#17658b}
+.splash{position:absolute;bottom:0;right:0;width:65%;aspect-ratio:4/3;container-type:inline-size}
+.flourish{position:absolute;width:100%;inset:0}
+.poster{--w:29cqw;position:absolute;bottom:21%;transform:rotate(-16deg);box-shadow:inset 0 0 0 2px #fff,0 .075em 0 #ece6cc,0 4px 0 #e9d5aa,0 9px 0 #1b876e,0 12px 0 #175743,0 17px 11px #17071b61}
+.p0{left:15%;bottom:16%}.p1{left:38%;bottom:25%;rotate:19deg}.p2{left:60%;bottom:16%;rotate:36deg}
+.c-new .poster{rotate:-3deg;transform:rotate(12deg);bottom:16%}
+.c-new .p0{bottom:26%}.c-new .p1{bottom:21%}
+.c-horse .p0{left:40%;bottom:18%;rotate:3deg}.c-horse .p1{left:62%;bottom:15%;rotate:32deg}
+.c-tw .p1{z-index:1;bottom:13%;rotate:22deg}.c-tw .p2{bottom:25%}
+.plane{position:absolute;height:100%;right:0;bottom:0}
+#settings,dialog{background:var(--paper);color:var(--ink);border-radius:25px;padding:30px;box-shadow:0 6px 0 #d8c8a4,0 16px 32px #02241f61;min-width:0}
+#settings{display:flex;flex-direction:column;gap:19px}
+h2{font-size:27px;font-weight:850;line-height:1.28;letter-spacing:.6px}
+.badge{font-size:14px;color:#886121;border:1px solid #e8d5a5;padding:4px 11px;border-radius:10px;background:#fff0cd}
+p{line-height:1.75;font-size:15px;font-weight:500;color:#52675e}
+.intro{margin-top:-9px;min-height:5.25em}
+.rule{height:1px;background:#e6ddc4;position:relative}
+.rule:after{content:"";width:7px;height:7px;background:#c9ad6b;rotate:45deg;position:absolute;top:-3px;left:49%;box-shadow:0 0 0 5px var(--paper)}
+.line{margin-bottom:10px;font-weight:750;letter-spacing:.3px}
+.line small{color:#718078;font-weight:500}
+.details{color:var(--teal);font-size:14px;gap:4px}.details svg{width:16px}
+.seg{display:flex;gap:8px}
+.seg button,.special{flex:1;background:#fffdf6;color:#35534a;border:1px solid #ddd8c4;border-radius:12px;font-size:16px;min-height:45px;box-shadow:0 2px 0 #d8d2ba}
+.seg button[aria-pressed=true]{color:white;background:var(--teal);border-color:#06735c;box-shadow:0 2px 0 #005442}
+.special{text-align:center;padding:10px 0;background:#ede8d5;box-shadow:none}
+.launchers{flex-direction:column;gap:12px;margin-top:auto;padding-top:7px}
+.gold,.solid,.resume,.sub{background:linear-gradient(#ffdf82,#ffbd40);border-radius:15px;color:#433012;font-size:21px;letter-spacing:1px;font-weight:850;gap:12px;box-shadow:inset 0 2px 0 #ffe6a5,0 4px 0 #d28c1d;min-height:55px;width:100%}
+.resume,.solid,.sub{font-size:16px;min-height:44px;background:var(--teal);box-shadow:none;color:white;letter-spacing:0;gap:7px}
+.resume .icon{width:17px}
+.sub{background:none;color:var(--teal)}
+footer{justify-content:center;gap:24px;padding-top:28px;color:#d8efdc;font-size:14px;text-shadow:0 1px 4px #022}
+footer span{gap:6px}footer .icon{width:16px}
+@media(hover:hover){button:hover:not(:disabled),.game:hover{filter:brightness(1.08)}.game:hover{transform:translateY(-2px)}.pick:hover:not(:disabled){transform:translateY(-4px)}}
+dialog{border:none;font-weight:600;width:min(451px,93vw);max-height:85svh;margin:auto;overflow:auto;padding:0 24px 23px}
+dialog::backdrop{background:#021b19b3;backdrop-filter:blur(5px)}
+.sheetHead{position:sticky;top:0;background:var(--paper);z-index:4;padding:21px 0 16px}
+.sheetHead h2{font-size:23px}.close{height:36px;width:36px;border-radius:50%;background:#173e3410}
+.content .gold,.content .solid{margin:20px 0 5px}.content .tabs{margin-bottom:20px}
+.content h3,.fanbook b{display:block;font-size:16px;margin:14px 0 5px}
+.content .explain{color:var(--teal);font-weight:700}
+.endPanel{width:min(94vw,560px)}
+.endedRack,.content .fanned{flex-wrap:wrap;gap:9px 3px;--w:32px;padding:9px 0}
+.endedRack .fanned{flex-basis:100%}.content .set{gap:1px;margin-right:5px;flex-wrap:wrap}
+.content .t{box-shadow:inset 0 0 0 1px #d6cba7,0 3px #65ae92}
+.endTile{outline:2px solid #da8f24;margin-left:5px}
+.scoreboard{margin-top:18px}.scoreboard>div,.logs>div{display:grid;grid-template-columns:1fr 22% 24%;text-align:right;padding:9px 6px;border-bottom:1px solid #e5dcc5}
+.scoreboard>div>:first-child,.logs>div>:first-child{text-align:left}
+.scoreboard .winner{background:#f5e8b8;color:#006349}
+.chips{flex-wrap:wrap;gap:5px;margin:10px 0}
+.chips>span{padding:6px 9px;border-radius:7px;color:var(--teal);background:#0e906610;font-size:14px}
+.logs>div{align-items:center;grid-template-columns:1fr 1fr 36px;text-align:left}
+@media(max-width:1000px){
+.lobby{gap:20px;grid-template-columns:1fr 338px}
+.games{gap:13px}.splash{width:74%}.word{left:18px;top:18px}.game .tick{left:18px;bottom:15px}
+#settings{padding:24px}.plane{right:-18px}
+}
+@media(max-width:845px){
+.hall{width:min(94%,620px);padding:15px 0 calc(16px + env(safe-area-inset-bottom))}.lobby{grid-template-columns:minmax(0,1fr);gap:17px}
+.games{gap:12px;grid-template-rows:1fr 1fr auto}.game{border-radius:18px;min-height:clamp(122px,32vw,170px)}
+.c-flight{min-height:clamp(64px,15vw,82px)}.plane{right:10px;height:100%}.game .go{width:28px;height:28px;right:13px}.go .icon{width:17px}
+.splash{width:min(74%,200px)}.word{top:14px;left:15px}.word strong{font-size:21px;letter-spacing:0;margin-bottom:3px}.word span{font-size:13px}.game .tick{left:12px;bottom:12px;width:22px;height:22px}.tick .icon{width:16px}
+header{margin-bottom:18px}.brand{--w:27px}h1{font-size:27px;gap:10px}nav{gap:7px}.tool,.tool:has(.icon:only-child){height:38px;min-width:38px;padding:0 10px;font-size:14px}.tool .icon{width:18px;height:18px}
+#settings{gap:14px;padding:18px 20px 21px;border-radius:19px}.intro{min-height:0;font-size:14px;line-height:1.55;margin-top:-7px}.cap h2{font-size:22px}.badge{font-size:12px;padding:3px 10px}.rule{display:none}.seg button,.special{min-height:38px;font-size:15px}.special{padding:7px}.line{font-size:15px;margin-bottom:7px}.gold{min-height:47px;font-size:19px}.launchers{padding-top:2px;gap:9px}footer{padding-top:22px;font-size:12px;gap:16px}
+#harbour svg{width:150%;left:-25%;height:30vh}.poster{box-shadow:inset 0 0 0 1px #fff,0 3px 0 #e9d5aa,0 6px 0 #1b876e,0 8px 0 #175743,0 12px 9px #17071b61}
+}
+@media(max-width:380px){
+.hall{padding-top:12px}.games{gap:9px}.game{min-height:110px}.word{top:10px;left:11px}.word strong{font-size:18px}.word span{font-size:12px}.c-flight{min-height:57px}#settings{gap:11px;padding:15px}.game .tick{left:11px;bottom:11px}
+}
+.plane{right:50px;transform:translateY(-6%) scale(.86)}
+.c-flight:after{background:linear-gradient(162deg,transparent 77%,#dcf8ff33);border:0}
+.c-horse .flourish{transform:translate(-14%,-7%)}
+@media(min-width:846px){.splash{width:min(62%,204px)}.c-tw .splash,.c-horse .splash{width:min(59%,196px)}}
+@media(max-width:845px){.plane{right:30px}.splash{width:min(62%,154px)}.c-tw .splash,.c-horse .splash{width:min(59%,148px)}.word span{font-size:12px}.word{top:12px}.c-horse .flourish{transform:translate(-12%,0)}}
+@media(max-width:520px){.splash{width:min(63%,114px)}.c-tw .splash,.c-horse .splash{width:min(61%,109px)}}
+@media(max-width:380px){.c-tw .splash,.c-horse .splash{width:min(57%,92px)}.splash{width:min(61%,96px)}.word{top:8px}}
+/* 四方城 */
+.onTable #harbour{display:none}
+body.onTable{background:radial-gradient(ellipse at 58% 35%,#175846,#062b28 83%)}
+.room{margin:auto;padding:12px 0 calc(15px + env(safe-area-inset-bottom));width:min(97%,1190px);display:flex;flex-direction:column;height:100svh;min-height:610px;max-height:1060px;gap:12px}
+.roomHead{gap:18px}.roomHead nav{margin-left:auto}
+.roomGame{display:flex;align-items:center;gap:12px}
+.roomGame strong{font-size:22px}.roomGame small{font-size:14px;color:#f7d893}
+.roomHead .tool{font-size:15px;height:40px}
+.mat{flex:1;min-height:0;border-radius:31px;padding:10px;background:linear-gradient(32deg,#6c452f,#c59458 25%,#84552f 55%,#e6b670 86%,#865124);box-shadow:0 4px 0 #422b20,0 7px 19px #011b1a8a}
+.inside{height:100%;width:100%;border-radius:22px;position:relative;background:radial-gradient(ellipse at center,#208467 1%,#10735b 50%,#0b5a4a 95%);box-shadow:inset 0 3px 16px #052a20d1;isolation:isolate;overflow:hidden;container-type:size}
+.inside:before{content:"";position:absolute;border:1px solid #f3df9347;inset:10px;border-radius:16px;pointer-events:none}
+.angle{position:absolute;inset:0;background-image:repeating-linear-gradient(60deg,#fffbeb09 0 1px,transparent 1px 4px);z-index:-1}
+.person{position:absolute;z-index:2;display:flex;flex-direction:column;gap:6px;font-size:15px;--w:clamp(15px,2.1cqw,26px)}
+.profile{background:#073d34;border-radius:40px;padding:4px 13px 4px 5px;gap:8px;line-height:1.22;border:1px solid #9dd9aa40;box-shadow:0 3px 0 #013c323d}
+.profile b{display:grid;place-items:center;font-size:20px;background:#dadfc9;border-radius:50%;width:36px;height:36px;color:var(--ink);font-family:"Songti TC",serif;font-weight:900}
+.profile small{font-size:12px;display:block;color:#dbecdf;margin-top:2px}
+.active .profile{border-color:#ffd467;box-shadow:0 0 0 2px #f4ae3f4d,0 3px 12px #0a312866;color:var(--gold)}
+.active .profile b{background:linear-gradient(#ffe296,#ffbf47);color:#47340e}
+.seat0{bottom:5%;left:4%}
+.seat1,.seat3{top:50%;translate:0 -50%;width:19%;max-width:220px}
+.seat1{right:1%}.seat3{left:1%}.seat2{top:3.2%;left:50%;translate:-50% 0;flex-direction:row;gap:12px}
+.hiddenRack{display:flex;gap:1px;justify-content:center;margin:4px auto;max-width:100%}
+.hiddenRack i{width:clamp(6px,.92cqw,14px);height:clamp(14px,2cqw,26px);border:1px solid #fff7d7;border-radius:3px;background:linear-gradient(#fff8d6 15%,#1bab87 18%,#109c7c);box-shadow:0 2px #ecdaaf}
+.fanned,.set{gap:1px;justify-content:center}
+.fanned{gap:7px;flex-wrap:wrap}.person .fanned{--w:clamp(13px,1.55cqw,23px)}
+.seat2 .fanned{flex-wrap:nowrap}.person .fanned:empty{display:none}
+.lastplay{position:absolute;bottom:5%;right:4%;gap:12px;color:white;font-size:15px;text-align:right;--w:clamp(32px,7cqh,54px);line-height:1.55}
+.lastplay .t{rotate:-6deg}
+.tablehelp{position:absolute;top:5%;right:4%;height:36px;font-size:14px;gap:5px}
+.tablehelp .icon{width:17px}
+.pond{display:grid;position:absolute;left:50%;top:55%;translate:-50% -50%;width:57%;height:81%;grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr 22% 1fr;align-items:center;justify-items:center;gap:0;--w:min(2.6cqw,5.2cqh)}
+.hub{grid-area:2/2;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fee2a1;min-width:116px;min-height:66px;background:#063f36ee;padding:5px 14px;border-radius:17px;box-shadow:inset 0 0 0 2px #e3c37b70,0 4px 8px #00251f3d;font-weight:700;font-size:clamp(13px,2.8cqh,17px);white-space:nowrap;line-height:1.35}
+.hub div{font-size:.9em;color:#efffea}.hub b{font-size:1.3em}
+.river{display:grid;position:relative;gap:calc(var(--w)*.16) 1px;width:max-content;max-width:100%;justify-content:center}
+.river .t{box-shadow:0 1px 0 #eacb99,0 2px 1px #00282099}
+.river .recent{background:#ffdf84;outline:2px solid #ffcb37;box-shadow:0 0 12px #ffe966}
+.r2,.r0{grid-column:1/4;grid-template-columns:repeat(8,var(--w))}
+.r2{grid-row:1;align-self:end;margin-bottom:min(1.8cqh,10px)}
+.r0{grid-row:3;align-self:start;margin-top:min(1.8cqh,10px)}
+.r3,.r1{grid-template-columns:repeat(4,var(--w));grid-row:1/4}
+.r3{grid-column:1;justify-self:start}.r1{grid-column:3;justify-self:end}
+.tray{display:flex;flex-direction:column;gap:12px}
+.moves{gap:8px;min-height:50px;padding:0 8px}
+.msg{color:#fff2cf;font-size:16px;line-height:1.4}
+.actionRow{gap:10px;justify-content:center;flex-wrap:wrap}
+.action,.discard{--w:21px;border-radius:13px;padding:8px 17px;min-height:43px;font-weight:770;font-size:18px;background:#fff8e7;color:#144037;box-shadow:0 3px 0 #c9bd99;transition:none}
+.tip,.a-pass{color:#edfaea;background:#ffffff12;border:1px solid #fff5;box-shadow:none;font-size:16px}
+.discard{min-width:142px;width:auto;background:linear-gradient(#ffdf82,#ffbd40);box-shadow:0 3px #c98b27;color:#46330d}
+.discard:disabled{opacity:.52}
+.a-win{background:#fa6244;color:white;box-shadow:0 3px #9d301d}.action .t{box-shadow:0 0 0 1px #d0cca9}
+.moves>.gold{max-width:290px;font-size:17px;min-height:42px}
+.thinking{padding:8px 13px;color:#a8e4d3;display:flex;align-items:center;gap:11px}
+.thinking i{width:8px;height:8px;background:var(--gold);border-radius:50%;animation:ping .65s infinite alternate}
+@keyframes ping{to{opacity:.35}}
+#rack{display:grid;justify-content:center;grid-template-columns:repeat(var(--num),var(--w));gap:4px;--w:min(6.2vw,8.3svh,72px);padding:5px 0 12px}
+#rack.wide{--w:min(5.1vw,8svh,61px)}
+.pick{border-radius:10%;position:relative}
+.pick.fresh{margin-left:calc(var(--w)*.24);width:var(--w)}
+.pick.fresh:after{content:"";width:0;height:0;position:absolute;top:-11px;left:50%;translate:-50%;border:5px solid transparent;border-top-color:#ffdb7b}
+.pick[aria-pressed=true]{translate:0 -10px}.pick[aria-pressed=true] .t{background:#ffebac;outline:3px solid #fdb633}
+.ownSets{justify-content:center;gap:10px;flex-wrap:wrap;--w:clamp(23px,2.7vw,33px)}
+.ownSets:empty{display:none}.flowers{--w:22px}
+.cover{min-height:86px;justify-content:center;gap:10px;background:#052e2a7a;border-radius:18px;color:#b1d7c6}
+/* Portrait phones */
+@media(max-width:760px) and (orientation:portrait){
+.room{padding:6px 0 calc(6px + env(safe-area-inset-bottom));gap:8px;min-height:660px}
+.roomHead,.roomHead nav{gap:5px}.roomHead .tool,.roomHead .tool:has(.icon:only-child){min-width:31px;height:34px;font-size:13px;gap:3px;border-radius:11px;padding:0 7px}
+.roomHead>.tool span,.roomHead nav [data-do="speed"] svg{display:none}
+.roomHead .tool .icon{width:16px;height:16px}
+.roomGame{flex-direction:column;gap:1px;align-items:flex-start;margin-left:3px}.roomGame strong{font-size:16px}.roomGame small{font-size:11px}
+.mat{padding:5px;border-radius:22px}.inside{border-radius:17px}.inside:before{inset:5px;border-radius:13px}
+.person{font-size:12px;gap:3px}.profile{gap:4px;padding:3px 7px 3px 3px}.profile b{width:27px;height:27px;font-size:16px}
+.profile small{font-size:10px;margin-top:0}
+.seat1,.seat2,.seat3{top:3%;translate:-50% 0;justify-content:flex-start;flex-direction:column;width:31%}
+.seat3{left:17%}.seat1{left:83%}.seat2{left:50%}
+.seat0{bottom:3%;left:4%}
+.hiddenRack{display:none}
+.person .fanned{--w:clamp(11px,3.5cqw,18px);gap:3px;flex-wrap:wrap;max-height:calc(var(--w)*3 + 4px);overflow:hidden}
+.person .fanned .set{gap:0}.person .fanned .t{box-shadow:inset 0 0 0 .3px #d3c8b8}
+.tablehelp{display:none}
+.lastplay{bottom:3%;right:4%;font-size:13px;gap:8px;--w:min(9cqw,7.3cqh);line-height:1.38}
+.pond{top:53%;height:62%;width:94%;grid-template-rows:1fr 22% 1fr;--w:min(5.4cqw,4.45cqh)}
+.river{gap:3px 1px}.r0,.r2{grid-template-columns:repeat(8,var(--w))}.r1,.r3{grid-template-columns:repeat(3,var(--w))}
+.r0{margin-top:6px}.r2{margin-bottom:6px}
+.hub{font-size:13px;min-height:50px;min-width:89px;padding:5px 8px;border-radius:12px}
+.moves{min-height:63px;flex-direction:column;padding:0;gap:5px;text-align:center;justify-content:center}.msg{font-size:14px}
+.actionRow{gap:6px}
+.action,.discard{--w:17px;min-height:37px;font-size:15px;border-radius:11px;padding:5px 10px}
+.tray{gap:10px}.moves>.gold{min-height:39px;font-size:15px}.thinking{min-height:37px;font-size:14px}
+.ownSets{--w:min(5.2vw,28px);gap:6px}.ownSets .flowers{--w:15px}
+#rack,#rack.wide{grid-template-columns:repeat(var(--half),var(--w));gap:12px 3px;--w:min(10.5vw,6.8svh,59px);padding:6px 0 10px}
+#rack.wide{--w:min(9.55vw,6.6svh,54px)}
+.pick[aria-pressed=true]{translate:0 -6px}
+.pick.fresh{margin-left:calc(var(--w)*.14)}
+.pick.fresh:after{top:-8px;border-width:4px}
+.cover{min-height:115px}
+dialog{padding:0 19px 16px}.sheetHead{padding:17px 0 12px}
+.endedRack,.content .fanned{--w:29px}
+}
+@media(max-width:400px) and (orientation:portrait){
+  .roomHead nav .tool .icon{width:15px}
+  .roomHead .tool,.roomHead .tool:has(.icon:only-child){padding:0 6px;min-width:28px}
+}
+@media(max-width:345px) and (orientation:portrait){
+.roomGame strong{font-size:14px}.roomHead,.roomHead nav{gap:3px}
+.roomHead .tool,.roomHead .tool:has(.icon:only-child){font-size:12px;padding:0 4px}
+.action,.discard{font-size:14px;min-width:0}
+}
+@media(max-height:615px) and (orientation:landscape){
+.room{gap:6px;min-height:360px;padding:4px 0 6px;width:98%}
+.roomHead{gap:8px}.roomHead .tool,.roomHead .tool:has(.icon:only-child){font-size:12px;height:29px;min-width:30px;padding:0 7px;gap:4px;border-radius:9px}
+.roomHead .icon{width:15px}.roomHead nav{gap:5px}
+.roomGame strong{font-size:16px}.roomGame small{font-size:12px}
+.mat{padding:5px;border-radius:15px}.inside{border-radius:12px}.inside:before{inset:4px}
+.profile{gap:4px;font-size:12px;padding:3px 9px 3px 3px}.profile b{font-size:15px;width:24px;height:24px}
+.seat2{top:5%;left:3%;translate:0;align-items:flex-start;flex-direction:column}
+.profile small{font-size:10px}.seat0{bottom:5%;left:3%}
+.hiddenRack{display:none}.person .fanned{--w:11px}
+.pond{height:94%;top:50%;--w:min(2.85cqw,6.65cqh)}
+.hub{min-height:42px;min-width:90px;padding:3px 5px;font-size:12px;border-radius:10px}
+.r0{margin-top:3px}.r2{margin-bottom:3px}
+.tablehelp{height:27px;font-size:12px}.lastplay{font-size:11px;gap:6px;--w:23px;bottom:6%}
+.moves{min-height:32px}.msg{font-size:13px}.actionRow{gap:5px}.action,.discard,.moves>.gold{--w:15px;padding:4px 9px;min-height:29px;border-radius:9px;font-size:14px}
+.tray{gap:5px}.ownSets{--w:16px}.flowers{--w:14px}
+#rack,#rack.wide{--w:min(5vw,9svh);padding:3px 0 5px;gap:3px}
+.cover{min-height:32px}.thinking{padding:0 8px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.dial{position:absolute;top:55%;left:50%;translate:-50% -50%;width:min(70cqh,45cqw);aspect-ratio:1;pointer-events:none}
+.dial svg{width:100%;height:100%}
+.dial .inked{stroke:#dbf4ad;stroke-opacity:.22}
+.dial .remain{stroke:#fff0ab;stroke-opacity:.46}
+.hub{box-shadow:inset 0 0 0 2px #e3c37b99,0 4px 8px #00251f3d,0 0 0 4px #06463533}
+@media(max-width:760px) and (orientation:portrait){
+  .dial{top:53%;width:min(56cqh,72cqw)}
+  .person .hiddenRack{display:flex;width:100%;margin:1px 0;gap:1px}
+  .person .hiddenRack i{width:5px;height:10px;box-shadow:0 1px #ded3af;border-width:.5px;border-radius:1.3px}
+  .person .fanned{--w:clamp(11px,3.1cqw,16px)}
+  .seat1,.seat2,.seat3{top:2.5%}
+}
+@media(max-height:615px) and (orientation:landscape){.dial{top:50%}}
+@media(max-height:735px) and (orientation:portrait){.room{min-height:620px}.moves{min-height:58px}#rack,#rack.wide{--w:min(9.3vw,5.8svh)}}
+@media(max-width:450px){.plane{right:27px;transform:translateY(-3%) scale(.98)}.c-flight .word{white-space:nowrap}}
+body{background-color:#06362f}
+.games .also{background:linear-gradient(115deg,#7d2535,#c9534a)}
+.games .also .splash{right:14%;width:clamp(127px,15vw,176px);bottom:2%}
+.games .also .go{color:#8c3238}
+@media(max-width:845px){.games .also .splash{width:clamp(92px,25vw,128px);right:13%;bottom:1%}}
+
+.room{width:min(93%,525px);min-height:100svh;display:flex;flex-direction:column;justify-content:center;margin:auto;padding:24px 0 calc(30px + env(safe-area-inset-bottom))}
+.room header{margin-bottom:18px}
+.room .tool{display:flex;align-items:center;gap:5px}
+.room .tool[aria-pressed=true]{background:#fff1ad;color:#12463b}
+.roommain{border-radius:24px;background:#fff8e7;color:#134136;box-shadow:0 6px #dac79b,0 19px 35px #002d257a}
+.room .hero{border-radius:24px 24px 0 0;height:145px;box-shadow:none}
+.hero .word{left:7%;top:50%;transform:translateY(-50%)}
+.hero .word strong{margin:6px 0 0;font-size:clamp(27px,8vw,36px)}
+.hero .splash{width:min(45%,200px);right:2%;bottom:3%}
+.hero .cut{filter:drop-shadow(0px 5px 2px #02192f44)}
+.turnline,.meta,.cuprow,.counter,.tags,.cup,.bids,.standing>div,.wordpair{display:flex;align-items:center;justify-content:space-between}
+.turnline{margin:0 3px 14px;font-size:15px;color:#fff2cb}
+.turnline b{font-size:21px;letter-spacing:.5px;color:white}
+.pad{display:flex;flex-direction:column;gap:18px;padding:clamp(18px,5vw,30px);line-height:1.6}
+.room .seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(45px,1fr))}
+.room .seg button{min-height:43px}
+.minor{font-size:15px;align-self:center;color:#006959;border-bottom:1px solid #28937a66;padding:5px 0}
+.centered{text-align:center;align-items:stretch}
+.centered h2{font-size:clamp(20px,5.6vw,25px)}
+.mask{min-height:355px;justify-content:center;gap:13px}
+.mask>.icon{color:#168976;width:48px;height:48px;align-self:center}
+.mask h2{font-size:34px}.mask .gold{margin-top:15px}
+.note,.meta{font-size:15px;color:#476256}.meta b{color:#00715b}
+.wordcard{color:#176a55;padding:40px 4px;border-radius:16px;background:linear-gradient(140deg,#f9e5ad,#fff3cf);border:1px solid #e4bd61;font-size:clamp(27px,8vw,38px);font-weight:850}
+.talklist,.votebox{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.talklist{grid-auto-flow:column;grid-template-rows:repeat(var(--rows),auto)}
+.talklist span,.tags span,.wordpair b,.bids span{padding:6px 12px;background:#efe8d4;border-radius:10px;font-size:15px}
+.talklist span{text-align:left;color:#6a7468}.talklist b{color:#173d32}
+.votebox button:only-child{grid-column:1/-1}
+.tags,.wordpair,.bids,.cup{justify-content:center;gap:7px;flex-wrap:wrap}
+.standing{font-size:15px;text-align:left}.standing>div{border-bottom:1px solid #dfd9c5;padding:7px 0;gap:5px}
+.standing>div>:first-child{flex:1}.standing>div>:nth-child(n+2){text-align:right;width:48px}
+.standing small{color:#547062}.standing>div:first-child{color:#0a735a}
+.cup{padding:15px 0;background:#10594e;border-radius:14px;box-shadow:inset 0 4px 7px #00261f33}
+.die{width:clamp(34px,11vw,48px);box-shadow:0 3px 0 #decda4;border-radius:20%}
+.room .seg.faces{grid-template-columns:repeat(6,1fr);gap:6px}
+.faces button .die{width:min(80%,40px);box-shadow:none}
+.faces button:disabled,.counter button:disabled{opacity:.36}
+.cuprow{margin:5px 0;font-size:14px;gap:6px}.cuprow .cup{padding:8px;gap:4px;flex-wrap:nowrap}.cuprow .die{width:clamp(20px,6.5vw,32px);box-shadow:none}
+.cup .off{opacity:.48}
+.counter{font-size:20px}.counter .solid{width:52px;font-size:24px}
+.red{background:#b63a33}.bids:empty{display:none}.bids span{flex:1;font-size:13px;padding:7px 2px}
+.room.wide{width:min(95%,970px)}
+.wide .roommain{background:none;box-shadow:none}
+.lgame{display:grid;grid-template-columns:1.55fr 1fr;gap:22px;align-items:center}
+.lboard{width:100%;position:relative;aspect-ratio:1;container-type:inline-size;background:#fffcef;border-radius:2%;outline:4px solid #fff5d6;box-shadow:0 9px 0 #bcaf87}
+.lboard svg{width:100%;height:100%}
+.pawn{position:absolute;aspect-ratio:1;border:solid .45cqw #fff8da;border-radius:50%;background:linear-gradient(155deg,#ffffff5c,transparent 45%,#0002),var(--pawn);color:#fff;font:bold 3.7cqw/1 Arial;display:grid;place-items:center;box-shadow:0 .58cqw 0 #0009,0 1cqw 2cqw #0004;transform:translate(-50%,-54%);text-shadow:0 1px 3px #0007}
+.pawn.ready{box-shadow:0 0 0 .55cqw #2b3137,0 0 0 1cqw #ffef62,0 0 2.4cqw 1.3cqw #ffc448;z-index:2}
+.pawn:active:not(:disabled){transform:translate(-50%,-50%)}
+.pawn em{display:grid;grid-template-columns:repeat(4,auto);position:absolute;top:84%;padding:.2cqw;border-radius:1cqw;background:#fff}
+.pawn i{width:1.45cqw;height:1.45cqw;border-radius:50%}
+.lpanel{display:grid;gap:16px}
+.lpanel .pad{background:var(--paper);border-radius:20px;box-shadow:0 4px #d5c69d;gap:13px;padding:20px}
+.lpoints{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.lpoints div{font-size:16px;display:flex;flex-direction:column;align-items:center;padding:10px 0;color:#ffffe4;border-radius:13px;border:1px solid #ffffff47;background:#022b26aa}
+.lpoints div b:before{content:'';display:inline-block;height:.8em;width:.8em;border-radius:50%;background:var(--marker);border:1px solid white;margin-right:.35em;vertical-align:-.06em}
+.lpoints span{font-size:13px}
+.lpoints .current{background:#ffdc84;color:#21372b;border-color:#ffeebd}
+.lpanel .die{width:40px}.lpanel .meta{min-height:42px}
+@media(max-width:800px){
+.room.wide{width:min(91%,470px)}.lgame{grid-template-columns:1fr;gap:19px}.lpoints{display:flex;gap:5px}.lpoints div{font-size:14px;flex:1;padding:6px 0}.lpoints span{font-size:11px}.lpanel{gap:10px}
+.lpanel .pad{gap:8px;padding:11px 14px 15px}.lpanel .meta{min-height:34px}.lpanel .die{width:31px}
+.wide header{margin-bottom:6px}.wide .turnline{margin-bottom:10px;font-size:13px}
+}
+@media(max-width:540px){
+.room{padding-top:15px}.room .hero{height:120px}.room .tool{font-size:15px;padding:0 12px}
+.room .pad{gap:15px}.room .lpanel .pad{gap:8px}.room .seg{gap:7px;grid-template-columns:repeat(auto-fit,minmax(42px,1fr))}
+.room .seg:has(button:nth-child(9)){grid-template-columns:repeat(5,1fr)}
+}
+@media(max-width:365px){.room .pad{padding:16px;gap:12px}.room .seg{gap:5px}.lpoints div{font-size:12px}.lpoints span{font-size:10px}.cuprow{font-size:12px}.room .tool{padding:0 9px}}
+</style>
+</head>
+<body>
+<div id="harbour" aria-hidden="true"></div>
+<div id="root"></div>
+<dialog id="sheet" aria-labelledby="sheetHead"></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const artIcons={
+  speaker:'<path d="M11 4 5.9 8.4H3v7.2h2.9L11 20z" fill="currentColor"/><path d="M15.5 8a5.6 5.6 0 0 1 0 8M18.6 4.5a10 10 0 0 1 0 15"/>',
+  muted:'<path d="M11 4 5.9 8.4H3v7.2h2.9L11 20z" fill="currentColor"/><path d="m16 9 6 6m0-6-6 6"/>',
+  rules:'<path d="M12 6Q8.5 3 2 5v14q6-2.1 10 1 4-3.1 10-1V5q-6.5-2-10 1v14"/>',
+  arrow:'<path d="M3 12h17m-7-7 7 7-7 7"/>',back:'<path d="M20 12H4m7 7-7-7 7-7"/>',
+  check:'<path d="m4 12 5 5L20 6" stroke-width="3.2"/>', close:'<path d="m5 5 14 14m0-14L5 19"/>',
+  chip:'<circle cx="12" cy="12" r="10"/><path d="M8 15h8M10 9.5h4M12 7v10"/>',
+  user:'<circle cx="12" cy="7" r="4"/><path d="M4 21v-1a8 7 0 0116 0v1z"/>',
+  speed:'<path d="m3 5 8 7-8 7zm10 0 8 7-8 7z" fill="currentColor" stroke-width="1.5"/>',
+  hint:'<path d="M9 17h6c0-5 4-5 4-9A7 7 0 005 8c0 4 4 4 4 9zm1 4h4"/>',
+  lock:'<path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/><rect x="4" y="10" width="16" height="12" rx="3"/>',
+  refresh:'<path d="M21 5v6h-6m6 0a9 9 0 1 0-1 5"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.4"/>',
+  log:'<path d="M4 7h16M4 12h16M4 17h10"/>',
+};
+const icon=k=>`<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${artIcons[k]}</svg>`;
+const twinkle=(x,y,r=9)=>`<path transform="translate(${x} ${y}) scale(${r/10})" d="M0-12Q1-1 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12Z" fill="#ffdf86"/>`;
+function harbour(){
+  let seed=220;
+  const rand=()=>(seed=seed*16807%2147483647)/2147483647;
+  let city='',reflections='';
+  for(let x=-20;x<1640;){
+    const w=22+Math.floor(rand()*32),h=27+Math.floor(rand()*(x<260||x>1320?110:78));
+    city+=`<path d="M${x} 300v-${h}h${w}v${h}" fill="${rand()>.4?'#103f38':'#0a3933'}"/>`;
+    for(let j=5;j<w-2;j+=7)for(let k=6;k<h-8;k+=9)if(rand()>.48)city+=`<path d="M${x+j} ${300-h+k}h3" stroke="${rand()>.6?'#ffd177':'#67bd9e'}" stroke-width="3" opacity="${rand()*.7+.1}"/>`;
+    x+=w+3;
+  }
+  for(let i=0;i<110;i++)reflections+=`<path d="M${rand()*1600} ${302+rand()*74}h${rand()*76}" stroke="${rand()>.7?'#ffce65':'#83d2ac'}" stroke-width="${1+rand()*2}" opacity="${rand()*.32}"/>`;
+  $('harbour').innerHTML=`<svg viewBox="0 0 1600 380" preserveAspectRatio="none">
+    <defs><linearGradient id="mist" x2="0" y2="1"><stop stop-color="#61ceaa" stop-opacity="0"/><stop offset="1" stop-color="#319671"/></linearGradient></defs>
+    <path d="M0 0H1600V300H0Z" fill="url(#mist)"/>
+    <path d="M0 122 73 161 184 139 253 170 478 133 552 155 785 178 1126 101 1360 145 1470 94 1522 101 1600 65V300H0Z" fill="#1b6653"/>
+    <path d="M0 115 169 161 236 150 388 210 520 180 664 195 824 157 1120 193 1302 145 1423 181 1600 108V300H0Z" fill="#135448"/>
+    <path d="M82 265 82 82Q116 38 142 82V265M1456 274V101H1480V49L1523 99V274" fill="#103e38"/>
+    <path d="M89 200V80M97 182V71M126 151V69M135 170V80M1460 108L1520 170 1460 232M1520 105 1460 167 1520 226M1521 101 1481 51V14M1460 104V52" stroke="#e7b967" fill="none" opacity=".8" stroke-width="2"/>
+    ${city}<path d="M0 300H1600" stroke="#deb767" opacity=".55" stroke-width="2"/>${reflections}
+    <g fill="#ffcc70" opacity=".72"><path d="M220 320h78l-13 11h-52ZM259 253v63h-30q-3-27 30-63M265 274v41h24q-3-30-24-41"/></g>
+    </svg>`;
+}
+const tile=(id,extra='')=>`<span class="t ${extra}" ${id<0?'aria-hidden="true"':`role="img" aria-label="${MJTiles.name(id)}"`}>${id<0?'':MJTiles.face(id)}</span>`;
+function splash(v){
+  const planes=`<svg viewBox="0 0 380 150" aria-hidden="true" class="plane">
+    <path d="M0 105Q150 180 216 70" stroke="#fff" stroke-dasharray="7 10" stroke-linecap="round" stroke-width="3" fill="none" opacity=".85"/>
+    <path d="M141 150q11-32 47-23 15-34 57-25 25-32 54-6 31-49 81-22Q417 84 434 109L474 169H136Z" fill="#e1fcff" opacity=".65"/>
+    <g transform="translate(126 24) rotate(-18 108 60)" stroke-linejoin="round">
+    <path d="m95 46-41-43h30l72 46Z" fill="#ffb432" stroke="#ffe681" stroke-width="3"/>
+    <path d="M79 48 45 11H20l15 54Z" fill="#fc633f"/>
+    <path d="M20 52Q70 44 162 44q29 0 42 20-4 17-78 18H65Q26 79 20 52" fill="#f4faff"/>
+    <path d="M26 65Q86 70 204 64q-4 17-78 18H65Q37 78 26 65" fill="#b1dbff"/>
+    <path d="m143 66-83 57H30l58-57" fill="#ffd348"/><path d="m143 66-83 57H30l39-9" fill="#ef9c33"/>
+    <path d="m158 49 28 1 10 9h-38Z" fill="#16466c"/><path d="M65 56h70" stroke="#16466c" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 16"/>
+    </g>${twinkle(303,21)}${twinkle(114,56,6)}</svg>`;
+  if(v==='flight')return planes;
+  const ids={riichi:[13,31,27],hk:[32,31,33],new:[0,1,2],horse:[17,8],tw:[34,18,38]}[v];
+  let bg=`<svg viewBox="0 0 200 150" class="flourish" aria-hidden="true">${twinkle(28,92,6)}${twinkle(79,31)}${twinkle(179,50,6)}${twinkle(42,115,10)}`;
+  if(v==='horse')bg+=`<g transform="translate(37 12) scale(.88)" fill="#ffda84"><path d="M96 16Q64 7 28 28L46 29Q24 35 9 56L36 51Q19 63 16 84L39 74Q27 89 24 103L57 98Q76 96 88 73L76 58 105 68Q132 100 135 65L112 28 113 5 97 17 82 0Z"/><path d="M102 38l9 3-4 4Z" fill="#7b3e17"/></g>`;
+  return `<div class="splash" aria-hidden="true">${bg}</svg>${ids.map((t,i)=>tile(t,'poster p'+i)).join('')}</div>`;
+}
+function dial(remaining,initial){
+  return '<div class="dial" aria-hidden="true"><svg viewBox="-150 -150 300 300" fill="none"><g class="inked"><circle r="146"/><circle r="132"/><circle r="96" opacity=".5"/><circle r="115" stroke-dasharray=".8 5.22" stroke-width="7"/><circle r="139" stroke-width="7" stroke-dasharray="2 6.7336"/>'+
+  [0,90,180,270].map(a=>'<g transform="rotate('+a+')"><path d="M-15-132 0-117 15-132M0-118 9-108 0-98-9-108ZM-11-90H11M-5-85H5M-3-80H3" stroke-width="2"/><path d="M-23-114Q-94-94-114-23" stroke-width="1.5"/></g>').join('')+
+  '</g><circle class="remain" r="139" pathLength="100" transform="rotate(-90)" stroke-width="6" stroke-dasharray="0.48 0.52" stroke-dashoffset="0" style="clip-path:url(#wall-progress)"/><defs><clipPath id="wall-progress"><path d="M0 0L150 0A150 150 0 '+(remaining>initial/2?1:0)+' 1 '+(150*Math.cos(2*Math.PI*remaining/initial))+' '+(150*Math.sin(2*Math.PI*remaining/initial))+'Z"/></clipPath></defs></svg></div>';
+}
+
+;
+const catalogue=[
+  ['hk','港式清章','麻雀','1–4','mahjong.html?mode=hk','三番起糊，半辣上。起糊番數可以改。'],
+  ['big2','鋤大D','啤牌','1–4','cards.html?game=big2','由階磚 3 開始，鬥快出晒手牌。'],
+  ['flight','飛行棋','棋類','1–4','flight.html','起飛、跳格、撞機，四架到齊就贏。'],
+  ['spy','誰是臥底','派對','4–12','party.html?game=spy','輪流睇暗詞，用一句說話搵出臥底。'],
+  ['new','廣東新章','麻雀','1–4','mahjong.html?mode=new','三色同順、一條龍、七對子都計番。'],
+  ['landlord','鬥地主','啤牌','1–3','cards.html?game=landlord','一打二，叫分做地主。炸彈、火箭、春天、反春都翻倍。'],
+  ['jungle','鬥獸棋','棋類','1–2','boards.html?game=jungle','獅虎跳河，老鼠食象，攻入對手獸穴。'],
+  ['dice','估骰仔','派對','1–6','party.html?game=dice','每人五粒骰，估全枱數量。唔信就開盅！'],
+  ['horse','跑馬仔','麻雀','1–4','mahjong.html?mode=horse','無花，唔上牌，自摸抽一馬。'],
+  ['gomoku','五子棋','棋類','1–2','boards.html?game=gomoku','一人一步，鬥快五子連線。'],
+  ['tw','港式台牌','麻雀','1–4','mahjong.html?mode=tw','十六張，五組一對，加番計分。'],
+  ['ludo','Ludo','棋類','1–4','ludo.html','擲到六先出發，利用安全格避開對手。'],
+  ['riichi','日本立直麻雀','麻雀','1','riichi.html','單人對三家電腦，打東風戰。']
+]
+function motif(k){
+  if(['hk','new','tw','horse','flight','riichi'].includes(k))return splash(k);
+  const pip=(x,y,c,r=6)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+  const pawn=(x,y,ang,c)=>`<g transform="translate(${x} ${y}) rotate(${ang})" stroke="#fff4cd" stroke-width="3"><path fill="${c}" d="M-12-6Q-16 22-28 28V38Q0 47 28 38V28Q15 19 12-6Z"/><path fill="${c}" d="M-27 28Q0 36 27 28"/><circle cy="-18" r="20" fill="${c}"/>${pip(-6,-25,'#fffb',5)}</g>`;
+  const die=(x,y,ang,f)=>`<g transform="translate(${x} ${y}) rotate(${ang})"><rect x="-32" y="-24" width="64" height="64" rx="13" fill="#d5b694"/><rect x="-32" y="-32" width="64" height="64" rx="13" fill="#fff8e4"/>${(f===1?pip(0,0,'#d63630',13):[-16,16].map(a=>[-16,16].map(b=>pip(a,b,f===4?'#de3a31':'#293666')).join('')).join('')+pip(0,0,'#293666',f===4?0:6))}</g>`;
+  const card=(x,y,ang,c,s,face)=>`<g transform="translate(${x} ${y}) rotate(${ang})"><rect x="-31" y="-44" width="62" height="88" rx="8" fill="#dec8a5"/><rect x="-31" y="-48" width="62" height="88" rx="8" fill="#fffcf0"/><text font-family="Arial,sans-serif" x="-24" y="-22" font-size="24" font-weight="900" fill="${c}">${face}</text><path transform="translate(2 7) scale(1.05)" fill="${c}" d="${s}"/></g>`;
+  const sp='M0-22C-10-9-27 0-18 12Q-10 21-3 10L-7 22H7L3 10Q12 22 19 10C26-1 9-12 0-22';
+  const art={
+    ludo:pawn(66,84,-19,'#e34e3e')+pawn(145,77,18,'#269c77')+pawn(103,100,0,'#f8ab2c'),
+    dice:die(65,77,-18,5)+die(144,64,21,1)+die(116,101,9,4),
+    big2:card(66,86,-18,'#d73b38','M0-24 17 0 0 24-17 0Z','3')+card(128,81,13,'#142846',sp,'2'),
+    landlord:card(71,85,-16,'#172e4f',sp,'K')+card(131,82,15,'#db3735','M0 20C-47-8-12-29 0-13C14-29 46-8 0 20','A')+'<path d="M64 38 61 9 81 23 96 2 110 22 132 9 125 38Z" fill="#ffbc3c" stroke="#ffef95" stroke-width="4"/>',
+    gomoku:`<g transform="rotate(11 100 84)"><rect x="44" y="26" width="119" height="111" rx="11" fill="#c58235"/><rect x="44" y="20" width="119" height="111" rx="11" fill="#ffd183"/>${[0,1,2].map(i=>`<path d="M${67+36*i} 30v91M54 ${40+36*i}h99" fill="none" stroke="#975822" stroke-width="2"/>`).join('')}${[[67,40],[103,40],[67,76],[103,76],[139,112]].map(([x,y])=>pip(x,y+4,'#6e411a',16)+pip(x,y,x===y+27?'#14283e':'#fffbed',16)+pip(x-5,y-6,'#fff8',4)).join('')}</g>`,
+    spy:`<path d="M34 128Q42 95 99 94T171 128L104 143Z" fill="#172642"/><path d="M34 84 84 100 102 136 54 117ZM165 84 116 100 102 136 149 117Z" fill="#7ed4df"/><ellipse cx="101" cy="79" rx="47" ry="38" fill="#ffca83"/><path d="M50 73Q73 64 102 75 126 64 152 73L143 92Q122 107 105 83H97Q82 106 58 92Z" fill="#131838"/><path d="m71 88 11-10m39 10 11-10" stroke="#baf8fd" stroke-width="5"/><path d="M26 63 57 49 76 9 102 19 130 9 146 49 179 63Z" fill="#222d50"/><path d="M62 39Q96 46 142 39L146 52H57Z" fill="#ffbd4c"/>`,
+    jungle:`${Array.from({length:11},(_,i)=>pip(106+Math.cos(i*.571)*45,77+Math.sin(i*.571)*42,'#b84824',21)).join('')}${pip(71,45,'#ffd172',17)}${pip(141,45,'#ffd172',17)}${pip(106,77,'#ffbd49',45)}${pip(88,71,'#3a2130',6)}${pip(124,71,'#3a2130',6)}${pip(95,94,'#fff3d7',16)}${pip(117,94,'#fff3d7',16)}<path d="M93 84Q106 77 119 84L106 96Z" fill="#381c2d"/><path d="M96 97Q106 105 116 97" stroke="#381c2d" fill="none" stroke-width="3"/>`
+  };
+  return `<svg class="splash" aria-hidden="true" viewBox="0 0 200 150">${twinkle(22,59,8)}${twinkle(178,28,9)}${twinkle(36,121,5)}<g class="cut">${art[k]}</g></svg>`;
+}
+
+;
+const gameName=new URLSearchParams(location.search).get('game')==='dice'?'dice':'spy';
+;
+const app=$('root'), sheet=$('sheet'), spy=gameName==='spy', ludo=gameName==='ludo';
+const entry=catalogue.find(el=>el[0]===gameName);
+const key='club.room.'+gameName+'.1',nMax=spy?12:ludo?4:6;
+let s=null,here=false,unlocked=false,clock=null,fast=false,ns=spy?6:4,hs=spy?6:1,remember=true;
+const range=n=>Array.from({length:n},(_,i)=>i)
+const pick=n=>Math.floor(Math.random()*n)
+const shuffle=a=>{for(let i=a.length-1;i;i--){const j=pick(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const who=i=>i<s.h?'玩家 '+(i+1):'電腦 '+(i-s.h+1);
+const signed=n=>n>0?'+'+n:''+n;
+const btn=(id,label,cl='solid',attrs='')=>`<button data-act="${id}" class="${cl}" ${attrs}>${label}</button>`;
+const line=(a,b='')=>`<div class="line">${a}<small>${b}</small></div>`;
+const info=t=>`<p class="note">${t}</p>`;
+const primary=(id,label)=>btn(id,label,'gold');
+const hero=(k,title,brow)=>`<div class="hero game c-${k}"><div class="word"><span>${brow}</span><strong>${title}</strong></div>${motif(k)}</div>`;
+const seq=(k,n,lo,hi,f)=>`<div class="seg">${range(hi-lo+1).map(j=>btn(k+'-'+(lo+j),f?f(lo+j):String(lo+j),'',`aria-pressed="${n===lo+j}"`)).join('')}</div>`;
+const endBtns=()=>primary('next','再玩一局 '+icon('arrow'))+btn('settings','返回設定','sub');
+function dots(v){
+  return `<svg class="die" viewBox="0 0 50 50" role="img" aria-label="${v} 點"><rect width="50" height="50" rx="10" fill="#fffdf2"/>${(v===6?[0,2,3,5,6,8]:v===5?[0,2,4,6,8]:v===4?[0,2,6,8]:v===3?[2,4,6]:v===2?[2,6]:[4]).map(i=>`<circle cx="${12+i%3*13}" cy="${12+Math.floor(i/3)*13}" r="${v===1?8:4.6}" fill="${v===1||v===4?'#c83f31':'#113b4d'}"/>`).join('')}</svg>`
+}
+const standings=(delta,detail=()=>'',title='累積分數')=>`<div class="standing"><div><b>${title}</b><b>今局</b><b>總分</b></div>${s.pts.map((p,i)=>`<div><span>${who(i)} <small>${detail(i)}</small></span><span>${signed(delta[i])}</span><b>${p}</b></div>`).join('')}</div>`;
+function readGame(){
+  try{const t=JSON.parse(localStorage.getItem(key));if(t&&Number.isInteger(t.n)&&t.n>=2&&t.n<=nMax&&t.h>=1&&t.h<=t.n&&t.pts?.length===t.n){s=t;ns=t.n;hs=t.h;fast=t.fast||false}}catch{}
+}
+function start(again){
+  const old=again?s:null;
+  s={n:ns,h:hs,pts:old?.pts.slice()||Array(ns).fill(0),hand:(old?.hand||0)+1,fast};
+  room.deal(old);here=true;unlocked=false;window.scrollTo(0,0);render()
+}
+function setup(){
+  return `${hero(gameName,entry[1],entry[2]+'遊戲 · '+entry[3]+' 人')}<div class="pad">
+  <p>${entry[5]}</p>
+  <div>${line(spy?'真人玩家':'總人數',spy?(ns>=8?'2 個臥底':'1 個臥底'):(hs===ns?'全部真人':'包括 '+(ns-hs)+' 位電腦'))}${seq('n',ns,spy?4:2,nMax)}</div>
+  ${spy?'':`<div>${line('真人玩家',hs===1?'單人對電腦':'同機輪流玩')}${seq('h',hs,1,ns)}</div>`}
+  ${btn('help','玩法同計分 '+icon('rules'),'minor')}
+  ${s?btn('resume',`${icon('refresh')} ${s.done?'查看結算':'繼續'} · ${s.n} 人第 ${s.hand} 局`):''}${primary('start',s?'另開新枱':'開始遊戲 '+icon('arrow'))}</div>`;
+}
+function pop(title,content){
+  clearTimeout(clock);
+  sheet.innerHTML=`<div class="sheetHead"><h2 id="sheetHead">${title}</h2>${btn('close',icon('close'),'close','aria-label="關閉"')}</div><div class="content">${content}</div>`;
+  sheet.showModal();sheet.scrollTop=0;
+}
+function help(){pop(entry[1]+'玩法',room.guide.map(([h,p])=>`<h3>${h}</h3><p>${p}</p>`).join('')+'<p class="note">撳「再玩一局」保留同一枱總分。另開新枱會清零。</p>'+btn('close','知道啦'))}
+function schedule(){
+  clearTimeout(clock);
+  if(!here||sheet.open||s.done||document.hidden||!room.auto)return;
+  const delay=room.auto();
+  if(delay)clock=setTimeout(()=>{room.action('auto');render()},fast?Math.min(delay,135):delay);
+}
+function render(){
+  clearTimeout(clock);
+  const lock=here&&!s.done&&room.secret?.()&&!unlocked;
+  let content;
+  if(!here)content=setup();
+  else{
+    try{s.fast=fast;localStorage.setItem(key,JSON.stringify(s))}catch{remember=false}
+    content=lock?`<div class="pad centered mask">${icon('lock')}<p>請將手機交畀</p><h2>${who(s.t)}</h2>${info(room.prompt())}${primary('reveal','我係'+who(s.t)+'，撳開睇')}</div>`:room.body();
+  }
+  app.innerHTML=`<section class="room ${ludo&&here&&!s.done?'wide':''}"><header>
+    ${here?btn('settings',icon('back')+' 設定','tool'):`<a href="./index.html" class="tool">${icon('back')} 大堂</a>`}
+    <nav>${here&&!spy&&!s.done&&s.n>s.h?btn('speed',fast?'快轉中':'加快','tool',`aria-pressed="${fast}"`):''}${btn('help',icon('rules')+' 玩法','tool')}</nav></header>
+    ${here?`<div class="turnline"><b>${entry[1]}</b><span>第 ${s.hand} 局${remember?'':' · 未能存檔'}</span></div>`:''}
+    <main class="roommain">${content}</main></section>`;
+  schedule();
+}
+function clickRoom(e){
+  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
+  const [k,j]=b.dataset.act.split('-');const val=Number(j);
+  switch(k){
+    case 'help':help();return;
+    case 'close':sheet.close();schedule();return;
+    case 'settings':here=unlocked=false;if(s){ns=s.n;hs=s.h}window.scrollTo(0,0);break;
+    case 'n':ns=val;hs=spy?ns:Math.min(hs,ns);break;
+    case 'h':hs=val;break;
+    case 'start':if(s){pop('另開新枱？','<p>之前嘅進度同總分會清除。</p>'+btn('confirm','確認開枱')+btn('close','取消','sub'));return}start(false);return;
+    case 'confirm':sheet.close();start(false);return;
+    case 'resume':ns=s.n;hs=s.h;here=true;unlocked=false;window.scrollTo(0,0);break;
+    case 'reveal':unlocked=true;break;
+    case 'next':if(s.done)start(true);return;
+    case 'speed':fast=!fast;break;
+    default:room.action(k,val);
+  }
+  render();
+}
+function boot(){
+  document.title=entry[1]+' · 開枱啦！';harbour();readGame();render();
+  app.onclick=clickRoom;sheet.onclick=clickRoom;
+  sheet.onclose=schedule;
+  const hide=()=>{clearTimeout(clock);if(here&&room.secret?.()){unlocked=false;render();clearTimeout(clock)}};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)hide();else schedule()});
+  window.addEventListener('pagehide',hide);
+  window.addEventListener('pageshow',e=>{if(e.persisted){readGame();unlocked=false;render()}});
+  if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+
+;
+const pairs=`奶茶 鴛鴦
+菠蘿包 雞尾包
+腸粉 河粉
+雞蛋仔 格仔餅
+魚蛋 燒賣
+凍檸茶 凍檸水
+西多士 法包
+蛋撻 葡撻
+蝦餃 粉果
+叉燒 燒肉
+雲吞 水餃
+碗仔翅 蛇羹
+咖喱魚蛋 沙嗲牛丸
+盆菜 打邊爐
+芝麻糊 杏仁糊
+紅豆沙 綠豆沙
+楊枝甘露 芒果布甸
+豆腐花 燉奶
+粢飯 飯糰
+車仔麵 米線
+糯米雞 珍珠雞
+麥芽糖 龍鬚糖
+啫喱 布甸
+奶黃包 流沙包
+皮蛋 鹹蛋
+年糕 蘿蔔糕
+昆布 紫菜
+旺角 銅鑼灣
+中環 金鐘
+太平山 獅子山
+東涌 愉景灣
+長洲 南丫島
+西貢 大澳
+淺水灣 石澳
+尖沙咀 灣仔
+小巴 巴士
+地鐵 輕鐵
+電車 纜車
+天星小輪 水上的士
+八達通 信用卡
+機場 碼頭
+街市 超市
+茶餐廳 冰室
+茶樓 酒樓
+圖書館 書店
+戲院 劇院
+公園 遊樂場
+籃球 排球
+羽毛球 網球
+乒乓波 桌球
+行山 露營
+滑雪 溜冰
+跳繩 跑步
+唱K 睇演唱會
+麻雀 啤牌
+象棋 西洋棋
+龍舟 獨木舟
+醒獅 舞龍
+利是 禮物
+花市 夜市
+風扇 冷氣
+雨傘 雨褸
+雪櫃 冰箱貼
+曲髮器 風筒
+洗頭水 沖涼液
+毛巾 紙巾
+拖鞋 涼鞋
+眼鏡 太陽眼鏡
+背囊 喼
+手錶 鬧鐘
+耳機 喇叭
+平板電腦 手提電腦
+相機 手機
+充電線 充電器
+電梯 扶手電梯
+海豚 鯨魚
+烏龜 水魚
+獅子 老虎
+企鵝 海豹
+蜻蜓 蝴蝶
+雪糕 雪條
+可樂 沙示
+梳化 搖椅
+書枱 飯枱
+消防員 救護員
+導遊 領隊
+護士 醫生
+老師 補習老師
+演員 主持人
+偵探 警察`.split('\n').map(l=>l.split(' '));
+const isSpy=i=>s.spies.includes(i);
+const listWho=a=>a.map(who).join('、');
+function speeches(){
+  const j=pick(s.alive.length);s.order=s.alive.slice(j).concat(s.alive.slice(0,j));
+  s.phase='talk';s.ballot=[];s.candidates=s.alive.slice();s.runoff=false;s.round++;
+}
+function vote(){
+  s.runoff=s.phase==='tie';s.phase='vote';s.ballot=[];s.t=s.alive[0]
+}
+function countVotes(){
+  s.count=range(s.n).map(i=>s.ballot.filter(x=>x===i).length);
+  const tops=s.candidates.filter(i=>s.count[i]===Math.max(...s.count));
+  if(tops.length>1&&!s.runoff){s.phase='tie';s.candidates=tops;return}
+  s.out=tops.length>1?-1:tops[0];
+  s.alive=s.alive.filter(a=>a!==s.out);
+  s.phase='out';
+  const left=s.alive.filter(isSpy).length;
+  if(!left||s.alive.length<=3||left*2>=s.alive.length){
+    s.done=true;s.spyWins=left>0;
+    s.delta=s.pts.map((_,i)=>isSpy(i)===s.spyWins?1:0);
+    s.pts=s.pts.map((p,i)=>p+s.delta[i]);
+  }
+}
+const spies={
+  guide:[
+    ['4–12 人 · 全部真人','每位玩家輪流收一個暗詞。4 至 7 人有 1 個臥底，8 至 12 人有 2 個。臥底詞同平民詞相近，開局時無人知道自己身份。'],
+    ['講提示，再暗票','先輪流睇詞，遮好先傳機。跟次序每人講一句形容自己暗詞嘅說話，唔可以講出個詞或重複提示。討論後，每位在場玩家暗投一票，唔可以投自己。'],
+    ['淘汰同平票','最高票出局並公開身份。平票由最高票玩家再講一句，所有在場玩家喺同票者之間重投一次。再平票就無人出局，開新一輪。'],
+    ['本枱勝負','臥底全部出局，平民贏。如果仍有臥底，而淨返 3 人或臥底人數追平平民，臥底贏。'],
+    ['計分例子','贏嗰邊每人加 1 分，包括已出局嘅隊友，輸嗰邊 0 分。例如 8 人局淨返 2 個平民、2 個臥底，兩位臥底各得 1 分。']
+  ],
+  deal(old){
+    let bag=old?.bag||[];
+    if(!bag.length){bag=shuffle(range(pairs.length));if(old?.pair===bag.at(-1))bag.reverse()}
+    const pair=bag.pop();
+    Object.assign(s,{bag,pair,words:shuffle(pairs[pair].slice()),spies:shuffle(range(s.n)).slice(0,s.n>=8?2:1),alive:range(s.n),round:0,t:0,phase:'word'});
+  },
+  secret:()=>['word','vote'].includes(s.phase),
+  prompt:()=>s.phase==='word'?'其他人擰轉面，自己睇暗詞。':(s.runoff?'平票重投':'暗票時間')+' · 唔好畀人睇到你投邊個。',
+  body(){
+    let inside='';
+    const votes=()=>`<div class="tags">${s.count.map((n,i)=>n?`<span>${who(i)}　${n} 票</span>`:'').join('')}</div>`;
+    if(s.phase==='word')inside=`<p>${who(s.t)} 嘅暗詞 · ${s.t+1} / ${s.n}</p><div class="wordcard">${s.words[+isSpy(s.t)]}</div>${info('記住個詞，唔好講出嚟。')}${primary('got',s.t===s.n-1?'收起，開始描述':'收起，交畀下一位')}`;
+    if(s.phase==='talk')inside=`<p>第 ${s.round} 輪 · 仲有 ${s.alive.length} 人</p><h2>輪流講一句提示</h2><div class="talklist" style="--rows:${Math.ceil(s.order.length/2)}">${s.order.map((i,j)=>`<span>${j+1}　<b>${who(i)}</b></span>`).join('')}</div>${info('由上到下輪流講，唔好直接講個詞。討論完就開始暗票。')}${primary('vote','開始投票')}`;
+    if(s.phase==='vote')inside=`<p>${s.runoff?'重投':'暗票'} · ${s.ballot.length+1} / ${s.alive.length}</p><h2>${who(s.t)}，邊個係臥底？</h2><div class="votebox">${s.candidates.filter(i=>i!==s.t).map(i=>btn('pick-'+i,who(i))).join('')}</div>${info('撳一下就投票，所有人投完先會公佈票數。')}`;
+    if(s.phase==='tie')inside=`<h2>平票，再講一句！</h2>${votes()}<p>請 ${listWho(s.candidates)} 各自補充一句。全員再投，今次只可以揀佢哋。</p>${primary('vote','開始重投')}`;
+    if(s.phase==='out'){
+      inside=`<p>第 ${s.round} 輪 · ${s.runoff?'重投結果':'投票結果'}</p><h2>${s.out<0?'再次平票，無人出局':who(s.out)+' 出局，係'+(isSpy(s.out)?'臥底':'平民')+'！'}</h2>${votes()}`;
+      inside+=s.done?`<h2>${s.spyWins?'臥底':'平民'}勝出！</h2><div class="wordpair"><b>平民　${s.words[0]}</b><b>臥底　${s.words[1]}</b></div>${standings(s.delta,i=>isSpy(i)?'臥底':'平民')}${endBtns()}`:`${info('仲有 '+s.alive.length+' 人，'+s.alive.filter(isSpy).length+' 個臥底。')}${primary('talk','下一輪')}`;
+    }
+    return `<div class="pad centered">${inside}</div>`;
+  },
+  action(k,i){
+    if(k==='got'){unlocked=false;if(++s.t===s.n)speeches()}
+    if(k==='vote')vote();
+    if(k==='pick'&&s.candidates.includes(i)&&i!==s.t){s.ballot.push(i);unlocked=false;if(s.ballot.length===s.alive.length)countVotes();else s.t=s.alive[s.ballot.length]}
+    if(k==='talk')speeches()
+  }
+};
+function counts(d,f,dry){return d.filter(x=>x===f||(!dry&&x===1)).length}
+function minBid(f){
+  return !s.last?s.n:s.last.q+(f<=s.last.f?1:0)
+}
+const wild=()=>s.dry?'齋 · 一點只計一點':'飛 · 一點百搭';
+const displayBid=b=>`${b.q} 個 ${b.f} 點`;
+function challenge(){
+  const {t,f,q}=s.last;
+  const n=counts(s.cups.flat(),f,s.dry);
+  s.winner=n>=q?t:s.t;s.loser=n>=q?s.t:t;
+  s.total=n;s.done=true;
+  s.delta=s.pts.map((_,i)=>i===s.winner?1:i===s.loser?-1:0);
+  s.pts=s.pts.map((p,i)=>p+s.delta[i]);
+}
+function bid(q,f){
+  if(!(q>=minBid(f)&&q<=5*s.n&&f>=1&&f<=6))return;
+  s.last={q,f,t:s.t};s.dry||=f===1;s.log.push(s.last);
+  s.t=(s.t+1)%s.n;
+  s.f=f===6||q<5*s.n?f:f+1;s.q=minBid(s.f);
+  unlocked=false;
+}
+function cpuBid(){
+  const hand=s.cups[s.t];
+  function guess(f){
+    const dry=s.dry||f===1;
+    return counts(hand,f,dry)+(s.n-1)*5/(dry?6:3)
+  }
+  if(s.last&&s.last.q>guess(s.last.f)+.2+Math.random()*Math.sqrt(s.n*.9))return challenge();
+  const opts=range(6).map(i=>i+1).map(f=>({f,q:minBid(f),score:guess(f)-minBid(f)+Math.random()*1.5})).filter(o=>o.q<=s.n*5).sort((a,b)=>b.score-a.score);
+  if(!opts.length||s.last&&opts[0].score<-.6)return challenge();
+  bid(opts[0].q,opts[0].f);
+}
+const dice={
+  guide:[
+    ['香港大話骰 · 本枱玩法','每人搖五粒骰，輪流估全枱有幾多粒同一點數嘅骰。你只睇到自己嗰盅，可以吹水。第一局玩家 1 先叫，下一局輸家先叫。'],
+    ['點樣叫大啲？','起叫數量至少等於玩家總人數。下一位要增加數量，或者同數量叫更高點數。一點最低，六點最高。例如「4 個 3 點」之後可以叫「4 個 4 點」或「5 個 2 點」。'],
+    ['飛同齋','一點起初係百搭，叫其他點數時連一點都計。有人叫過一點就轉齋，今局之後只計叫緊嗰個點數。唔設反飛、跳叫、圍骰加成或加倍。'],
+    ['開盅','唔信上家就開盅，全枱一齊揭。實數夠或多過叫數，開盅者輸。實數唔夠，上家輸。叫到最高就一定要開。'],
+    ['計分例子','贏家 +1 分，輸家 −1 分，其餘 0 分。例如上家叫 4 個 3 點，全枱有 3 粒三點、1 粒一點。飛嗰陣計 4 粒，上家贏。轉咗齋就只計 3 粒，開盅者贏。']
+  ],
+  deal(old){
+    Object.assign(s,{t:old?.loser??0,cups:range(s.n).map(()=>range(5).map(()=>1+pick(6))),last:null,dry:false,log:[],f:2,q:s.n})
+  },
+  secret:()=>s.h>1&&s.t<s.h&&!s.done,
+  prompt:()=>s.last?who(s.last.t)+' 叫咗 '+displayBid(s.last):'你先叫，唔好畀人睇到你嘅骰。',
+  auto:()=>s.t>=s.h?1150:0,
+  body(){
+    const hand=i=>`<div class="cup">${s.cups[i].map(x=>`<div class="${s.done&&!counts([x],s.last.f,s.dry)?'off':''}">${dots(x)}</div>`).join('')}</div>`;
+    const prev=s.last?`${who(s.last.t)} 叫 ${displayBid(s.last)}`:`你先叫，最少 ${s.n} 個`;
+    if(s.done)return `<div class="pad centered"><p>${who(s.t)} 開盅 · ${wild()}</p><h2>${who(s.winner)} 贏 1 分！</h2><p>${prev}<br>實際有 ${s.total} 個，${s.total>=s.last.q?'夠數':'唔夠數'}。</p><div>${s.cups.map((h,i)=>`<div class="cuprow">${who(i)}${hand(i)}<b>${counts(h,s.last.f,s.dry)} 粒</b></div>`).join('')}</div>${standings(s.delta,i=>i===s.t?'開盅':i===s.last.t?'上家':'')}${endBtns()}</div>`;
+    const cpu=s.t>=s.h;
+    const history=`<div class="bids">${s.log.slice(-3).map(b=>`<span>${who(b.t)}<br>${displayBid(b)}</span>`).join('')}</div>`;
+    const forced=s.q>s.n*5;
+    return `<div class="pad centered">
+      <div class="meta">${who(s.t)} · ${s.n*5} 粒骰 <b>${wild()}</b></div>
+      <h2>${prev}</h2>
+      ${cpu?`${info(who(s.t)+' 諗緊叫咩…')}${s.h===1?hand(0):''}`:
+       `${hand(s.t)}
+        ${forced?info('已叫到最大，要開盅喇！'):`
+        <div class="seg faces">${range(6).map(i=>btn('face-'+(i+1),dots(i+1),'',`aria-pressed="${s.f===i+1}" aria-label="${i+1} 點" ${minBid(i+1)>s.n*5?'disabled':''}`)).join('')}</div>
+        <div class="counter">${btn('minus','−','solid',s.q<=minBid(s.f)?'disabled':'')}<b>${s.q} 個 ${s.f} 點</b>${btn('plus','＋','solid',s.q>=s.n*5?'disabled':'')}</div>
+        ${primary('bid','叫 '+displayBid(s)+(s.f===1&&!s.dry?' · 轉齋':''))}`}
+       ${s.last?btn('open','唔信，開盅！','solid red'):info('先揀點數，再用 ＋ 或 − 調整數量。')}`}
+      ${history}</div>`;
+  },
+  action(k,i){
+    if(k==='auto'){cpuBid();return}
+    if(k==='open'&&s.last)challenge();
+    if(k==='face'&&minBid(i)<=s.n*5){s.f=i;s.q=Math.max(minBid(i),Math.min(5*s.n,s.q))}
+    if(k==='plus')s.q=Math.min(5*s.n,s.q+1);
+    if(k==='minus')s.q=Math.max(minBid(s.f),s.q-1);
+    if(k==='bid')bid(s.q,s.f);
+  }
+};
+const room=spy?spies:dice;
+boot();
+
+</script>
+</body>
+</html>

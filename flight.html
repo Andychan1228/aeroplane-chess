@@ -617,9 +617,10 @@ function status(hint,sub,btn,ok=false){
   $('roll').hidden=!btn;
   if(btn)$('moves').replaceChildren();
 }
-function start(restore){
+function start(restore,points=[0,0,0,0]){
   epoch++;legal=[];
-  g=restore||{positions:fresh(),t:active().find(t=>seats[t]===1),round:1,die:null,bonus:false,seats:seats.slice(),minLaunch,rolls:0};
+  g=restore||{positions:fresh(),t:active().find(t=>seats[t]===1),round:1,die:null,bonus:false,seats:seats.slice(),minLaunch,rolls:0,points};
+  if(!Array.isArray(g.points)||g.points.length!==4||!g.points.every(Number.isSafeInteger))g.points=[0,0,0,0];
   $('setup').hidden=true;$('play').hidden=$('home').hidden=false;
   speedButton();die(g.die||5);
   if(!restore){chime(440,659,880);window.scrollTo(0,0)}
@@ -783,10 +784,11 @@ function modal(html,noClose=false){
   if(!$modal.open)$modal.showModal();
 }
 function winner(){
+  g.points[g.t]++;
   modal(`<div class="winner" style="${vars(g.t)}">${mini(g.t)}<h2 id="modalTitle">${teams[g.t].name}勝出！</h2>
-    <p>${name(g.t)} 喺第 ${g.round} 輪率先將<br>全部 4 架飛機送到終點。</p></div>
+    <p>${name(g.t)} 喺第 ${g.round} 輪率先將<br>全部 4 架飛機送到終點，贏 1 分。</p><p>累積分數<br>${active().map(i=>teams[i].name+" "+g.points[i]+" 分").join(" · ")}</p></div>
     <button class="primary" id="again">再玩一局</button><button class="secondary" id="settings">更改設定</button>`,true);
-  $('again').onclick=()=>{$modal.close();start()};
+  $('again').onclick=()=>{$modal.close();start(null,g.points.slice())};
   $('settings').onclick=()=>{$modal.close();goHome()};
 }
 function rules(){
@@ -798,6 +800,7 @@ function rules(){
     <li><b>跳格同捷徑</b>　停喺同色圓格可跳前 4 格，每步限一次。遇到同色飛機圖案，可沿虛線飛前 12 格。兩者可以連用，入終點直路嘅入口格除外。</li>
     <li><b>撞機</b>　同隊可以疊埋。最後停喺對手嘅格仔，嗰格所有對手機都要返機場。飛過就唔計。</li>
     <li><b>勝出</b>　繞場一圈，沿自己顏色嘅直路入中央終點。點數要啱啱好，多咗就向後行。最先有 4 架到達嘅隊伍勝出。</li>
+    <li><b>計分</b>　贏一局得 1 分，其他隊 0 分。揀「再玩一局」累計，返回設定就清零。例如紅隊連贏兩局，有 2 分。</li>
     </ol>
     ${g?'':`<div class="launchOpts">起飛點數 ${[4,5,6].map(v=>`<button data-min="${v}" aria-pressed="${minLaunch===v}">${v}${v<6?'+':''}</button>`).join('')}</div>`}
     <button class="primary" id="done">知道啦</button>`);

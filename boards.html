@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#083e36">
+<title>棋枱｜開枱啦！</title>
+<style>
+:root{--gold:#ffd370;--paper:#fff8e7;--ink:#103e35;--teal:#067963;--muted:#577268;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#052f2b radial-gradient(ellipse at 50% 24%,#196d59,#08473c 51%,#052f2b 95%) fixed;color:var(--paper);font:600 16px/1.5 "PingFang HK","PingFang TC","Microsoft JhengHei","Noto Sans CJK HK",system-ui,sans-serif;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.043;background-image:repeating-radial-gradient(circle at center,#fffbe5 0 1.3px,transparent 1.4px 8px,#fffbe5 8.2px 9px,transparent 9.2px 13px);background-size:65px 65px;mask-image:linear-gradient(#0007,transparent 66%,#000)}
+h1,h2,h3,p{margin:0}
+button,a{display:inline-flex;justify-content:center;align-items:center;gap:6px;color:inherit;font:inherit;cursor:pointer;user-select:none;border:0;text-decoration:none;transition:filter .12s;text-align:center;background:none}
+button:disabled{cursor:default;opacity:.56}
+button:hover:not(:disabled),a:hover{filter:brightness(1.07)}
+button:active:not(:disabled){transform:translateY(1px)}
+:focus-visible{outline:3px solid #ef8610;outline-offset:2px}
+svg{display:block}
+.shell{margin:auto;width:min(1030px,94%);min-height:100svh;display:flex;flex-direction:column;justify-content:center;gap:clamp(16px,3svh,30px);padding:20px 0 26px}
+header,.row,.tools,.actions,.options,.score,.legend{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{position:relative}
+h1{position:absolute;left:50%;transform:translateX(-50%) skew(-4deg);font-size:clamp(24px,3vw,38px);font-weight:900;letter-spacing:.09em;text-shadow:0 3px #03342a;-webkit-text-stroke:.6px;white-space:nowrap}
+h1:before,h1:after{content:"◆";font-size:.44em;color:var(--gold);vertical-align:middle;margin:0 14px}
+.tool{border-radius:14px;border:1px solid #d3ffdf3d;background:#042a2666;min-height:44px;padding:0 14px}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(335px,37%);gap:clamp(24px,4vw,56px);align-items:center}
+.panel,dialog{background:linear-gradient(150deg,#fffdf1,var(--paper));color:var(--ink);box-shadow:0 5px #d4b784,0 18px 35px #001b1966,inset 0 0 0 2px #ffffff93;border-radius:24px;padding:clamp(20px,2.5vw,32px)}
+.panel{display:grid;gap:19px}
+h2{font-size:clamp(22px,2.2vw,28px);font-weight:900;letter-spacing:.04em}
+.kicker{color:var(--teal);font-size:14px;letter-spacing:.09em;font-weight:800}
+h3{font-size:16px;font-weight:800;margin-bottom:7px}
+.sub{font-size:14px;line-height:1.55;color:var(--muted);margin-top:6px}
+.options{background:#efe9d4;padding:4px;border-radius:14px;gap:4px}
+.options button,.actions button{flex:1;min-height:44px;padding:6px;border-radius:11px;white-space:nowrap}
+.options button[aria-pressed=true]{background:var(--teal);color:white;box-shadow:0 2px 3px #082d2b40}
+.note{background:#0a7d5e0e;border-radius:15px;padding:13px 15px;font-size:15px;line-height:1.7}
+.note b{color:#076e58}
+.primary{background:linear-gradient(#ffe297,#ffcb53);box-shadow:0 4px #c18426,inset 0 2px #fff6cd;color:#47300e;font-size:19px;border-radius:15px;min-height:52px;padding:6px 15px;font-weight:850}
+.secondary,.actions button{background:#f3ecd7;border:1px solid #e0d7bb;border-radius:12px;min-height:44px;padding:7px;color:#205b4d}
+.stage{display:grid;justify-items:center;gap:12px;min-width:0}
+.wood{width:min(100%,max(430px,calc(100svh - 146px)));padding:2.8%;position:relative;border-radius:4%;background:linear-gradient(145deg,#dc974c,#8e421d 34%,#ab5d26 52%,#733318 97%);box-shadow:inset 0 0 0 2px #e7b46a,inset 0 -3px #592403,0 5px #502409,0 18px 28px #06171480;isolation:isolate;user-select:none}
+.jungle .wood{width:min(100%,max(355px,calc(77svh - 110px)),518px)}
+.wood:before{content:"";position:absolute;inset:1.4%;border:1.8px solid #733810;border-radius:3%;z-index:-1;background:repeating-linear-gradient(2deg,#ffdc8412 0 .6px,transparent 1.6px 2.8px),radial-gradient(ellipse at 38% 30%,#ffe3a5,#edb566 86%);box-shadow:inset 0 0 10px #5d270864,0 1px 2px #ffe8b2}
+#board{position:relative;display:grid;grid-template-columns:repeat(15,1fr);aspect-ratio:1;touch-action:manipulation}
+.jungle #board{grid-template-columns:repeat(7,1fr);aspect-ratio:7/9}
+#surface{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+.cell{padding:0;position:relative;border-radius:6%;border:0;outline-offset:-2px}
+.cell:active:not(:disabled){transform:none}
+.cell svg{position:absolute;width:98%;left:1%;top:-1%;height:100%;filter:drop-shadow(0 2px 1px #572c1266)}
+#board.locked{pointer-events:none}
+#board.locked .cell{cursor:default}
+.stone,.disc{border-radius:50%;background:radial-gradient(circle at 34% 24%,#626976,#242c36 33%,#0e1015 77%,#414043);box-shadow:inset 0 1px 1px #ffffff66,inset 0 -1px 1px #0006,1px 2px 2px #371f166b}
+.stone{position:absolute;width:91%;height:91%;top:3%;left:4%}
+.light{background:radial-gradient(circle at 32% 21%,#fff 13%,#f5f4ec 50%,#cbc6be 79%,#a09c96)}
+.disc{width:19px;height:19px;display:inline-block;flex-shrink:0;vertical-align:middle}
+.jungle .disc{background:#cf3d2d;border:2px solid #fff1d1;outline:1px solid #ad3525;box-shadow:none}
+.jungle .disc.light{background:#246fb0;outline-color:#1a5481}
+.gomoku .last:after,.target:after{content:"";position:absolute;inset:34%;border-radius:50%;background:#e74532;box-shadow:0 0 0 1px #fff7ce}
+.gomoku .line .stone{box-shadow:0 0 0 2px #ffb500,0 0 9px 2px #f60}
+.jungle .last,.jungle .origin{background:#ffec6da6;box-shadow:inset 0 0 0 2px #c0811f}
+.jungle .chosen{background:#fff1af;box-shadow:inset 0 0 0 3px #057765}
+.jungle .chosen svg{top:-6%}
+.target:after{background:#067760;box-shadow:0 0 0 3px #fffacd}
+.target{background:#aceda271}
+.take{background:#ffbd5c;box-shadow:inset 0 0 0 3px #c83417}
+.take:after{content:"";position:absolute;inset:2%;border-radius:50%;border:3px dashed #fff5aa}
+.legend{justify-content:center;flex-wrap:wrap;color:#e1efe0;font-size:14px;min-height:22px;margin-top:2px;gap:5px 18px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{height:11px;width:11px;background:#e74532;border-radius:50%;border:1px solid #fff7ce}
+.legend .dot{background:#07977a;border:2px solid #fff7ce;height:13px;width:13px}
+.legend .square{background:#ffac48;border:2px dashed #fff7ce;border-radius:3px;width:14px;height:14px}
+.score{gap:10px}
+.score .seat{flex:1;display:flex;align-items:center;gap:8px;background:#f0ead7;padding:12px;border:2px solid transparent;border-radius:14px;font-size:16px}
+.score .active{background:#e0f2dc;border-color:#09826d}
+.score b{font-size:22px;margin-left:auto;font-variant-numeric:tabular-nums}
+.turn{text-align:center}
+.turn h2{margin-bottom:5px;font-size:24px}
+.turn p{font-size:15px;color:var(--muted)}
+.turn.end{background:#ffe5a1;padding:14px;border-radius:15px}
+.turn.end p{color:#73541f}
+dialog{border:none;width:min(480px,92%);max-height:86svh;overscroll-behavior:contain}
+dialog::backdrop{background:#021915a6;backdrop-filter:blur(5px)}
+dialog h3{color:var(--teal);margin-top:18px}
+dialog p{font-weight:500;line-height:1.65}
+.close{background:#f0ead7;border-radius:50%;font-size:24px;width:40px;height:40px}
+dialog .primary{margin-top:20px;width:100%}
+dialog .actions{margin-top:20px}
+dialog .actions .warn{background:#a13625;color:#fff}
+@media(hover:hover){.gomoku #board:not(.locked) .cell:empty:hover:before{content:"";width:70%;height:70%;border-radius:50%;background:#23303c88}.gomoku #board.white .cell:empty:hover:before{background:#fdfdfdb0}}
+@media(max-width:800px){
+.shell{width:min(600px,97%);padding:10px 0 max(16px,env(safe-area-inset-bottom));gap:13px;justify-content:flex-start}
+header{padding:0 5px}.tool{min-height:40px;font-size:14px;padding:0 10px}
+main{display:flex;flex-direction:column;gap:16px;width:100%}
+.panel{width:96%;padding:18px;gap:13px;border-radius:19px}
+.setup .stage{order:2}
+.stage{width:100%;gap:8px}
+.play main{display:contents}
+.play .panel{display:contents}
+.play .stage{order:3}
+.play .row{order:1}
+.play .score{order:2;gap:8px}
+.play .score .seat{font-size:15px;border-radius:12px;color:var(--ink);padding:6px 11px;background:var(--paper)}
+.play .score .active{border-color:var(--gold);background:#ffe7a8}
+.play .score b{font-size:19px}
+.play .turn{order:4;color:var(--paper)}.play .turn h2{font-size:21px;margin-bottom:1px}
+.play .turn p,.play .kicker{color:#d0eade}
+.play .turn.end{color:var(--ink);padding:9px}
+.play .turn.end p{color:#73541f}
+.play .primary,.play .actions{order:5}
+.play .actions{order:6}
+.play .note{display:none}
+.play .panel>*{margin:0 7px}
+.play .row .sub{color:#d0eade;margin:0}
+.play .row{font-size:14px;margin-bottom:-7px}
+.play .legend{font-size:13px}
+.jungle .wood{width:min(100%,max(280px,calc(77svh - 237px)),447px);padding:2.5%}
+.wood{padding:2.9%}
+.jungle.setup .wood{width:min(100%,410px)}
+.play .panel>p{order:7;color:#fff}
+}
+@media(max-width:370px){.tool{padding:0 8px;font-size:13px}.tool svg{width:16px}h1:before,h1:after{display:none}.shell{gap:10px}.panel{padding:14px}.options button{font-size:14px}}
+@media(max-width:800px) and (max-height:710px){.shell.play,.play .shell{gap:8px}.play .row{margin-bottom:-4px}.play .turn h2{font-size:18px}.play .turn p{font-size:14px}.play .stage{gap:5px}.play .shell{padding:6px 0 10px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+<a href="./index.html" class="tool"><svg width="18" height="18" viewBox="0 0 20 20"><path d="M13 3 6 10l7 7" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>大堂</a>
+<h1></h1>
+<button class="tool" id="rules"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>規則計分</button>
+</header>
+<main><div class="stage"><div class="wood"><div id="board"></div></div><div class="legend"></div></div><section class="panel"></section></main>
+</div>
+<dialog aria-labelledby="modalTitle"></dialog>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), game=new URL(location.href).searchParams.get('game')==='jungle'?'jungle':'gomoku', J=game==='jungle', width=J?7:15, height=J?9:15, title=J?'鬥獸棋':'五子棋', key='hkclub.boards.v1.'+game
+const board=$('#board'), panel=$('.panel'), dialog=$('dialog'), abs=Math.abs, sign=Math.sign
+const variantNames=J?['鼠剋象','象鼠互食']:['自由五子棋','正好五粒']
+const color=s=>J?(s>0?'紅':'藍'):(s>0?'黑':'白')
+const names='　鼠貓狗狼豹虎獅象', count=width*height, x=i=>i%width, y=i=>Math.floor(i/width)
+const coord=i=>'ABCDEFGHIJKLMNO'[x(i)]+(height-y(i))
+const isWater=i=>y(i)>=3&&y(i)<=5&&x(i)%3!==0
+const trap=i=>[2,4,10].includes(i)?-1:[52,58,60].includes(i)?1:0
+const den=i=>i===3?-1:i===59?1:0
+const disc=s=>`<i class="disc ${s<0?'light':''}"></i>`
+const initial=()=>{const a=Array(count).fill(0);if(J) [7,0,0,0,0,0,6,0,3,0,0,0,2,0,1,0,5,0,4,0,8].forEach((r,i)=>{a[i]=-r;a[62-i]=r});return a}
+const startPos=(solo=true,variant=0,scores=[0,0],round=1)=>({solo,variant,scores,round,a:initial(),turn:1,moves:[],end:null})
+let g=startPos(), setup=true, selected=-1, timer, saved, saveOK=true
+try{saved=JSON.parse(localStorage.getItem(key));if(saved?.a?.length===count){g=saved;setup=false}}catch{saveOK=false}
+function persist(){try{localStorage.setItem(key,JSON.stringify(g))}catch{saveOK=false}}
+const seat=s=>(s>0)===(g.round%2===1)?0:1
+const name=s=>g.solo?['你','電腦'][seat(s)]:['玩家一','玩家二'][seat(s)]
+const bot=()=>!setup&&!g.end&&g.solo&&seat(g.turn)===1
+const signature=(a,s)=>s+'|'+a.join(',')
+function neighbours(i,dx,dy){let u=x(i)+dx,v=y(i)+dy;return u<0||u>=width||v<0||v>=height?-1:v*width+u}
+const axes=[[1,0],[0,1],[1,1],[1,-1]]
+function lineAt(a,i,s,[dx,dy]){
+ const line=[i]
+ for(const d of [-1,1]){let j=i;while(a[j=neighbours(j,d*dx,d*dy)]===s)line.push(j)}
+ return line
+}
+const winLine=(a,i,s)=>axes.map(dir=>lineAt(a,i,s,dir)).find(l=>l.length===5||(!g.variant&&l.length>5))
+function potential(a,i,s){
+ let value=0,fours=0,threes=0
+ for(const [dx,dy] of axes){
+  const v=[]
+  for(let d=-5;d<=5;d++){const j=neighbours(i,d*dx,d*dy);v.push(j<0?-1:d===0?1:a[j]*s)}
+  let best=0, gaps=new Set()
+  for(let j=1;j<=5;j++){
+   let section=v.slice(j,j+5)
+   if(section.includes(-1)||g.variant&&(v[j-1]===1||v[j+5]===1))continue
+   let n=section.reduce((p,t)=>p+t)
+   if(n===5)return 1e8
+   if(n===4)gaps.add(j+section.indexOf(0))
+   best=Math.max(best,([0,1,11,180,5000])[n]*(1+Number(v[j-1]===0)+Number(v[j+5]===0)))
+  }
+  if(gaps.size>1)return 1e6
+  if(gaps.size)fours++
+  else if(best>=360)threes++
+  value+=best
+ }
+ return value+(fours>=2?8e5:fours&&threes?75000:threes>=2?28000:0)
+}
+function gomokuAI(a,s){
+ let score=-Infinity,to=112
+ if(!g.moves.length)return [-1,to]
+ a.forEach((t,i)=>{
+  if(t)return
+  const scoreHere=potential(a,i,s)*1.15+potential(a,i,-s)*.99-Math.hypot(x(i)-7,y(i)-7)*.25+Math.random()*.9
+  if(scoreHere>score){score=scoreHere;to=i}
+ })
+ return [-1,to]
+}
+function animalMoves(a,s,only=-1){
+ const out=[]
+ for(let i=only<0?0:only;i<(only<0?63:only+1);i++){
+  if(sign(a[i])!==s)continue
+  const rank=abs(a[i])
+  for(const [dx,dy] of [[0,-s],[1,0],[-1,0],[0,s]]){
+   let j=neighbours(i,dx,dy)
+   if(isWater(j)&&(rank===6||rank===7)){
+    while(isWater(j)&&!a[j])j=neighbours(j,dx,dy)
+   }
+   if(j<0||den(j)===s||sign(a[j])===s||isWater(j)&&rank!==1)continue
+   if(a[j]){
+    if(isWater(i)!==isWater(j))continue
+    const target=abs(a[j])
+    if(trap(j)!==s){
+     if(trap(i)===-s)continue
+     if(rank===8&&target===1&&!g.variant)continue
+     if(rank<target&&!(rank===1&&target===8))continue
+    }
+   }
+   out.push([i,j])
+  }
+ }
+ return out
+}
+const dist=(i,s)=>abs(x(i)-3)+(s>0?y(i):8-y(i))
+const worth=[0,83,64,73,88,105,156,178,198]
+function evalAnimal(a,s){
+ let score=0
+ for(let i=0;i<63;i++)if(a[i]){
+  const r=abs(a[i]),team=sign(a[i]),d=dist(i,team)
+  score+=team*s*(worth[r]+(11-d)*3+(d===1?420:d===2?22:d===3?7:0)+(isWater(i)?4:0))
+ }
+ return score
+}
+function jungleAI(a,s){
+ const rankMove=([i,j])=>den(j)?1000:a[j]?100+abs(a[j]):11-dist(j,sign(a[i]))
+ function search(team,depth,alpha,beta){
+  if(!depth)return evalAnimal(a,team)
+  const opts=animalMoves(a,team).sort((u,v)=>rankMove(v)-rankMove(u))
+  if(!opts.length)return -1e5-depth
+  let best=-Infinity
+  for(const [i,j] of opts){
+   if(den(j))return 1e5+depth
+   const lost=a[j];a[j]=a[i];a[i]=0
+   let v=-search(-team,depth-1,-beta,-alpha)
+   a[i]=a[j];a[j]=lost
+   best=Math.max(v,best);alpha=Math.max(alpha,v)
+   if(alpha>=beta)break
+  }
+  return best
+ }
+ const options=animalMoves(a,s)
+ let score=-Infinity,move
+ for(const [i,j] of options){
+  if(den(j))return [i,j]
+  const lost=a[j];a[j]=a[i];a[i]=0
+  const seen=g.moves.filter(m=>m.sig===signature(a,-s)).length
+  let v=-search(-s,3,-Infinity,Infinity)-seen*13+Math.random()*2
+  if(!a.some(t=>sign(t)===-s))v=2e5
+  a[i]=a[j];a[j]=lost
+  if(v>score){score=v;move=[i,j]}
+ }
+ return move
+}
+function finish(winner,reason,line=[]){
+ g.end={winner,reason,line}
+ if(winner)g.scores[seat(winner)]+=2
+ else g.scores=g.scores.map(v=>v+1)
+}
+function play([from,to]){
+ const {a,turn:s,moves}=g
+ const piece=J?a[from]:s,taken=a[to]
+ moves.push({from,to,taken,sig:J?signature(a,s):''})
+ if(J)a[from]=0
+ a[to]=piece;g.turn=-s;selected=-1
+ if(J){
+  if(den(to))finish(s,'攻入對方獸穴')
+  else if(!a.some(p=>sign(p)===-s))finish(s,'食晒對方棋子')
+  else if(!animalMoves(a,-s).length)finish(s,'對方無棋可行')
+  else if(moves.filter(m=>m.sig===signature(a,-s)).length>=2)finish(0,'同一局面出現三次')
+  else if(moves.length>=100&&!moves.slice(-100).some(m=>m.taken))finish(0,'連續 100 步無食子')
+ }else{
+  const line=winLine(a,to,s)
+  if(line)finish(s,`${line.length} 粒連成一線`,line)
+  else if(moves.length===count)finish(0,'棋盤已滿')
+ }
+ persist();render()
+}
+function undo(){
+ if(!g.moves.length||g.end||g.solo&&g.moves.length===1&&seat(1)===1)return
+ do{
+  const m=g.moves.pop()
+  if(J)g.a[m.from]=g.a[m.to]
+  g.a[m.to]=m.taken;g.turn=-g.turn
+ }while(g.moves.length&&bot())
+ selected=-1;persist();render()
+}
+function woodSurface(){
+ const W=100*width,H=100*height
+ let svg=`<svg id="surface" aria-hidden="true" viewBox="0 0 ${W} ${H}"><defs>
+ <pattern id="water" width="42" height="27" patternUnits="userSpaceOnUse"><rect width="42" height="27" fill="#48b6b1"/><path d="M-21 13q10 11 21 0t21 0t21 0t21 0 M0 7q10-11 21 0t21 0" fill="none" stroke="#a3ded1" stroke-width="2"/></pattern>
+ <linearGradient id="sea" x2="0" y2="100%"><stop stop-color="#1b6978"/><stop offset=".06" stop-color="#23708d" stop-opacity=".24"/><stop offset=".84" stop-color="#96edcc" stop-opacity=".25"/><stop offset="1" stop-color="#f1ffd1" stop-opacity=".5"/></linearGradient></defs>`
+ for(let n=0;n<100;n++){
+  const Y=(n+.6)*H/100, d=Math.sin(n*2.378)*23
+  svg+=`<path d="M0 ${Y}q${W*.22} ${d} ${W*.48} 0t${W*.52} 0" stroke="${n%3?'#905621':'#ffefcc'}" opacity=".096" stroke-width="${1.7+Math.cos(n)}" fill="none"/>`
+ }
+ if(J){
+  for(const u of [100,400])svg+=`<rect x="${u}" y="300" width="200" height="300" rx="12" fill="url(#water)"/><rect x="${u}" y="300" width="200" height="300" rx="12" fill="url(#sea)" stroke="#266658" stroke-width="3"/>`
+  for(let i=0;i<63;i++){
+   const X=x(i)*100+50,Y=y(i)*100+50,red=den(i)||trap(i),tone=red>0?'#b03d27':'#1d6097'
+   svg+=`<g transform="translate(${X},${Y})">`
+   if(red){
+    if(den(i))svg+=`<rect x="-47" y="-47" width="94" height="94" rx="11" fill="${tone}"/><path d="M-33 28v-35Q0-57 33-7v35Z" stroke="#ffeaba" stroke-width="4" fill="#0002"/><text y="20" text-anchor="middle" fill="#fff5cd" font-size="41" font-weight="900">穴</text>`
+    else svg+=`<circle r="34" fill="#fffbd755" stroke="${tone}" stroke-width="3" stroke-dasharray="6 4"/><text text-anchor="middle" y="14" font-size="38" fill="${tone}">陷</text>`
+   }else if(!isWater(i)){
+    svg+=`<path fill="#99622c" opacity=".42" d="M0 8Q-13 5-14-6Q-6-6-1 2Q2-12 10-13Q10-5 7-2Q12-4 16-3Q11 6 0 8"/>`
+   }
+   svg+=`</g>`
+  }
+ } 
+ const pad=J?0:50
+ let path=''
+ for(let i=pad;i<=W-pad;i+=100)path+=`M${i} ${pad}V${H-pad}`
+ for(let i=pad;i<=H-pad;i+=100)path+=`M${pad} ${i}H${W-pad}`
+ svg+=`<path d="${path}" stroke="#643715" opacity="${J?.64:.84}" stroke-width="${J?2.2:3.4}"/><rect x="${pad}" y="${pad}" width="${W-2*pad}" height="${H-2*pad}" stroke="#733414" stroke-width="6" fill="none"/>`
+ if(!J)for(const [u,v] of [[3,3],[3,11],[7,7],[11,3],[11,11]])svg+=`<circle cx="${50+100*u}" cy="${50+100*v}" r="10" fill="#47290d"/>`
+ return svg+'</svg>'
+}
+const ink='#362418'
+function face(r){
+ const fur=['','#b9aca5','#eba558','#cc8c53','#97a5ae','#f8ca58','#fb9638','#ffc052','#a6bec8'][r]
+ const dot=(cx,cy,rr,fill=ink)=>`<circle cx="${cx}" cy="${cy}" r="${rr}" fill="${fill}"/>`
+ const pair=(fn)=>[-1,1].map(fn).join('')
+ const path=(d,fill=ink)=>`<path d="${d}" fill="${fill}"/>`
+ let a=''
+ if(r===7){
+  for(let k=0;k<10;k++)a+=dot(23*Math.sin(k*.628),20*Math.cos(k*.628),11,'#a44d26')
+ }
+ if([2,4].includes(r))a+=pair(s=>path(`M${s*24} 1l${s*-1}-25Q${s*22}-29 ${s*8}-16Z`,fur)+path(`M${s*19}-5v-14l${s*-10} 9Z`,'#c77654'))
+ else if(r===3)a+=pair(s=>`<ellipse cx="${22*s}" cy="-1" rx="10" ry="19" transform="rotate(${-s*17} ${22*s} -1)" fill="#774025"/>`)
+ else if(r===8)a+=pair(s=>`<ellipse cx="${20*s}" cy="0" rx="15" ry="19" fill="#738d9f"/><ellipse cx="${21*s}" cy="1" rx="10" ry="14" fill="#dfb2a1"/>`)
+ else a+=pair(s=>dot(s*17,-13,r===1?14:10,fur)+dot(s*17,-13,r===1?9:6,r===1?'#efafa0':'#7b4623'))
+ a+=`<ellipse cx="0" cy="1" rx="24" ry="21" fill="${fur}"/>`
+ if(r===6||r===2){
+  a+=path('M-4 -20h8L0-6ZM-22 -4l9 4-11 2ZM22 -4l-9 4 11 2ZM-22 8l9-2-7 7ZM22 8l-9-2 7 7Z',r===2?'#bc652f':ink)
+ }
+ if(r===5)a+=pair(s=>dot(s*18,-6,3.4)+dot(s*17,8,2.4)+dot(s*10,-13,2.8))+dot(0,-16,3)
+ if(r===3)a+=dot(10,-3,9,'#884624')
+ if(r===4)a+=path('M-22 -6Q-4-11 0 7Q4-11 22-6L20 10Q0 34-20 10Z','#fbe6c4')
+ a+=pair(s=>dot(9.6*s,-1,3.8)+dot(9.6*s-1,-2,1.2,'#fffae1'))
+ if(r===8)a+=pair(s=>path(`M${9*s} 7l${-4*s} 14q${11*s}-3 ${4*s}-14`,'#ffefd2'))+'<path d="M0 5v13q0 9 8 8" fill="none" stroke="#698b9d" stroke-width="11" stroke-linecap="round"/>'
+ else a+=pair(s=>dot(5*s,11,7,'#ffebce'))+path('M-5 6Q0 3 5 6Q0 15-5 6Z')
+ return a
+}
+const animals={}
+for(const s of [-1,1])for(let r=1;r<=8;r++){
+ const tone=s>0?'#c33124':'#175da2',edge=s>0?'#87231e':'#103e74'
+ animals[s*r]=`<svg viewBox="0 0 100 100" aria-hidden="true">
+ <circle cx="50" cy="53" r="46" fill="${edge}"/><circle cx="50" cy="49" r="46" fill="${tone}" stroke="${edge}" stroke-width="1.5"/>
+ <circle cx="50" cy="49" r="39.5" fill="#fff2cc" stroke="#ffdb86" stroke-width="2"/>
+ <g transform="translate(50 40) scale(.87)">${face(r)}</g>
+ <rect x="20" y="61" width="60" height="29" rx="13" fill="${tone}"/>
+ <text x="50" y="84" text-anchor="middle" font-size="25" font-weight="900" fill="#fffbe9">${names[r]}${r}</text></svg>`
+}
+const surface=woodSurface()
+const help=()=>`<h3>開局同勝負</h3>${J?
+ `<p>紅方先行，每人每次行一隻棋，上下左右行一格。唔可以斜行、踏入自己獸穴，或者行去有自己棋嘅格。攻入對方獸穴、食晒對方棋子，或者令對方無合法着法就贏。</p>
+ <h3>大食細，同級互食</h3><p>象 8 ＞ 獅 7 ＞ 虎 6 ＞ 豹 5 ＞ 狼 4 ＞ 狗 3 ＞ 貓 2 ＞ 鼠 1。行去對方棋子嗰格就食咗佢。陸地上鼠可以食象，${g.variant?'今枱象亦可以食鼠。':'今枱象食唔到鼠，除非鼠中陷阱。'}</p>
+ <h3>河同陷阱</h3><p>得鼠識游水。兩隻鼠喺水入面可以互食，水陸之間唔可以直接食子。獅、虎可以橫直跳到對岸第一格，亦可以跳過去食子。途中有任何一隻鼠擋路就跳唔到。</p>
+ <p>入咗敵方陷阱就暫時無攻擊力，任何敵棋都可以食你。行返出嚟就恢復，亦可以由陷阱直接攻入獸穴。</p>
+ <h3>本枱和棋規則</h3><p>同一棋局連同輪到邊方行出現三次，或者連續 100 步都無食子，就當和棋。</p>`:
+ `<p>棋盤有 15 × 15 個交叉點。黑先白後，輪流喺空嘅交叉點落一粒。落咗嘅棋唔可以移動，亦唔會食子。橫、直或者斜線最先連成${g.variant?'啱啱好五粒':'五粒或以上'}就贏。填滿棋盤都未分勝負就和棋。</p>
+ <h3>長連同禁手</h3><p>${g.variant?'今枱要正好五粒。如果填補空位後直接連成六粒或以上，嗰條線唔算贏。':'今枱玩自由五子棋，連成六粒或以上都算贏。'}兩種玩法都無禁手，可以同時造兩個活三或者四連。</p>`}
+ <h3>計分例子</h3><p>贏加 2 分，和各加 1 分，輸加 0 分。假如你贏一局再和一局，總分就係 3 比 1。${J?'食子唔會逐隻加分。':''}認輸當輸一局。下一局互換先後，分數跟人計。重新開枱會清零。</p>
+ <h3>轉玩法</h3><p>開枱前可以揀${J?'「鼠剋象」或者「象鼠互食」。分別係普通陸地上象可唔可以食鼠。':'「自由五子棋」或者「正好五粒」。分別係長連算唔算贏。'}單人可以悔棋，雙人由兩個人用同一部機輪流玩。</p>`
+function modal(head,content,act,ok){
+ dialog.innerHTML=`<div class="row"><h2 id="modalTitle">${head}</h2><button class="close" aria-label="關閉">×</button></div>${content}`+
+ (act?`<div class="actions"><button class="cancel">取消</button><button class="warn">${ok}</button></div>`:`<button class="primary cancel">知道喇</button>`)
+ dialog.querySelectorAll('.cancel,.close').forEach(b=>b.onclick=()=>dialog.close())
+ if(act)dialog.querySelector('.warn').onclick=()=>{dialog.close();act()}
+ dialog.showModal();dialog.scrollTop=0
+}
+$('#rules').onclick=()=>modal(title+'規則同計分',help())
+dialog.onclose=()=>schedule()
+function blueprints(){
+ const options=(k,opts,ch)=>opts.map((t,i)=>`<button data-${k}="${i}" aria-pressed="${i===ch}">${t}</button>`).join('')
+ return `<div><div class="kicker">${J?'7 × 9 棋盤　·　每方八隻':'15 × 15 棋盤　·　黑先白後'}</div><h2>${J?'衝入對方獸穴':'鬥快連成五粒'}</h2>
+ <p class="sub">${J?'睇清陷阱，小心隻鼠連大象都食得！':'橫、直、斜都得。連成一線就贏！'}</p></div>
+ <div><h3>幾多人玩？</h3><div class="options">${options('mode',['一人對電腦','二人同機'],+!g.solo)}</div></div>
+ <div><h3>玩法</h3><div class="options">${options('variant',variantNames,g.variant)}</div>
+ <p class="sub">${J?(g.variant?'陸地上象同鼠可以互食。':'陸地上鼠食得象，象食唔到鼠。'):(g.variant?'連成六粒或以上唔算贏。無禁手。':'五粒或以上都算贏。無禁手。')}</p></div>
+ <div class="note"><b>贏 2 分　和 1 分　輸 0 分</b><br>贏一局再和一局，總分就係 3 比 1。下一局互換先後。</div>
+ <button class="primary" data-do="start">開枱　${disc(1)} ${g.solo?'你':'玩家一'}先行</button>`
+}
+function match(){
+ const {end,turn:s,moves}=g,last=moves.at(-1)
+ const seatScore=side=>`<div class="seat ${s===side&&!end?'active':''}">${disc(side)}${name(side)}<b>${g.scores[seat(side)]}</b></div>`
+ const state=end?(end.winner?`${name(end.winner)}贏咗！ +2 分`:'和棋！各加 1 分'):bot()?'電腦諗緊…':`輪到${name(s)}行${color(s)}棋`
+ const hint=end?end.reason:J?(selected<0?'揀一隻己方動物，再撳目的地':`${names[abs(g.a[selected])]} ${coord(selected)}　${animalMoves(g.a,s,selected).length?'揀落腳點，再撳原位取消':'無路可行，試吓揀另一隻'}`):(last?`上一步　${color(-s)}棋 ${coord(last.to)}`:'撳交叉點落第一粒棋')
+ return `<div class="row"><span class="kicker">第 ${g.round} 局　·　${moves.length} 步</span><span class="sub">${variantNames[g.variant]}</span></div>
+ <div class="score">${[1,-1].map(seatScore).join('')}</div>
+ <div class="turn ${end?'end':''}" role="status"><h2>${state}</h2><p>${hint}</p></div>
+ ${end?'<button class="primary" data-do="again">下一局　互換先後</button>':''}
+ <div class="note">${J?'<b>大食細，同級互食</b><br>象 8 ＞ 獅 7 ＞ 虎 6 ＞ 豹 5<br>狼 4 ＞ 狗 3 ＞ 貓 2 ＞ 鼠 1<br>':'<b>橫、直、斜都可以</b><br>'+(g.variant?'只計啱啱好五粒。':'五粒或以上就贏。')+'<br>'}贏 2 分，和各 1 分，輸 0 分。</div>
+ <div class="actions">${end?'':(g.solo?`<button data-do="undo" ${moves.length<=Number(seat(1)===1)?'disabled':''}>悔棋</button>`:'')+`<button data-do="resign" ${bot()?'disabled':''}>認輸</button>`}<button data-do="reset">重新開枱</button></div>`
+}
+function render(){
+ document.body.className=game+' '+(setup?'setup':'play')
+ panel.innerHTML=setup?blueprints():match()
+ if(!saveOK)panel.insertAdjacentHTML('beforeend','<p>瀏覽器未能儲存進度</p>')
+ const a=setup?initial():g.a,last=g.moves.at(-1)
+ if(setup&&!J)[112,97,126,113,140,98,96,111,82,128,110,127,81,143,95,99,124,109,80].forEach((i,n)=>a[i]=n%2?-1:1)
+ const locked=setup||g.end||bot()
+ const targets=selected<0?[]:animalMoves(a,g.turn,selected).map(m=>m[1])
+ board.className=(locked?'locked':'')+(g.turn<0?' white':'')
+ board.setAttribute('aria-label',setup?'棋盤示範':title+'棋盤')
+ board.innerHTML=surface+a.map((t,i)=>{
+  const label=coord(i)+(t?color(sign(t))+(J?names[abs(t)]:'棋'):J?den(i)?color(den(i))+'方獸穴':trap(i)?color(trap(i))+'方陷阱':isWater(i)?'河':'空格':'空位')
+  const cls=['cell',i===selected?'chosen':'',targets.includes(i)?t?'take':'target':'',last?.to===i?'last':'',last?.from===i?'origin':'',g.end?.line.includes(i)?'line':''].join(' ')
+  const token=!t?'':J?animals[t]:`<span class="stone ${t<0?'light':''}"></span>`
+  return `<button aria-label="${label}" class="${cls}" data-i="${i}" ${locked?'tabindex="-1" aria-disabled="true"':''}>${token}</button>`
+ }).join('')
+ $('.legend').innerHTML=setup?(J?'上方藍棋　·　下方紅棋':'棋局示範'):(J?'<span><i class="dot"></i>可以行</span><span><i class="square"></i>可以食</span><span>陷　陷阱</span><span>穴　獸穴</span>':'<span><i></i>最後落子</span><span>橫、直、斜連五粒</span>')
+ schedule()
+}
+function schedule(){
+ clearTimeout(timer)
+ if(bot()&&!dialog.open)timer=setTimeout(()=>{if(bot()&&!dialog.open)play((J?jungleAI:gomokuAI)(g.a,g.turn))},490)
+}
+board.onclick=e=>{
+ const b=e.target.closest('[data-i]')
+ if(!b||bot()||g.end||setup)return
+ const i=+b.dataset.i,t=g.a[i]
+ if(!J){if(!t)play([-1,i]);return}
+ if(sign(t)===g.turn)selected=selected===i?-1:i
+ else if(selected!==-1){
+  const move=animalMoves(g.a,g.turn,selected).find(m=>m[1]===i)
+  if(move){play(move);return}
+  selected=-1
+ }
+ render()
+}
+panel.onclick=e=>{
+ const b=e.target.closest('button')
+ if(!b)return
+ const d=b.dataset
+ if(d.mode!==undefined)g.solo=!Number(d.mode)
+ if(d.variant!==undefined)g.variant=+d.variant
+ if(d.do==='start'){setup=false;persist();scrollTo(0,0)}
+ if(d.do==='again'){g=startPos(g.solo,g.variant,g.scores,g.round+1);persist();scrollTo(0,0)}
+ if(d.do==='reset'){
+  modal('重新開枱？','<p>今局進度同累積分數會清零，可以再揀人數同玩法。</p>',()=>{
+   g=startPos(g.solo,g.variant);setup=true;selected=-1
+   try{localStorage.removeItem(key)}catch{}
+   render();scrollTo(0,0)
+  },'清零開枱');return
+ }
+ if(d.do==='undo'){undo();return}
+ if(d.do==='resign'&&!bot()){
+  modal(name(g.turn)+'認輸？',`<p>${name(-g.turn)}會贏今局，加 2 分。</p>`,()=>{finish(-g.turn,'對方認輸');selected=-1;persist();render()},'確認認輸');return
+ }
+ render()
+}
+document.title=title+'｜開枱啦！';$('h1').textContent=title
+render()
+</script><script>if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("./sw.js").catch(()=>{});</script></body></html>
