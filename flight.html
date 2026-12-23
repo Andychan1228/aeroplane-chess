@@ -1,0 +1,842 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#70d0fa">
+<title>飛行棋 · 1–4 人同機對戰</title>
+<meta name="description" content="一齊玩飛行棋！單人挑戰電腦，或者最多四個人同機輪流玩。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%232d87fa'/%3E%3Cpath transform='rotate(45 24 24)' d='M21 17Q21 4 24 4T27 17L42 26V30L27 25V35L33 40V43L24 41L15 43V40L21 35V25L6 30V26Z' fill='white'/%3E%3C/svg%3E">
+<style>:root{--ink:#183664;--muted:#607a9a;--blue:#247cf2;--board:min(704px, calc(100svh - 155px), calc(100vw - 460px));--side:clamp(324px,26vw,376px);--gap:clamp(26px,3.1vw,52px)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#8fdafa;font-family:"PingFang HK","PingFang TC","Noto Sans HK","Microsoft JhengHei","Noto Sans CJK HK",system-ui,sans-serif;font-weight:700;line-height:1.4;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
+button,select{font:inherit;color:inherit;border:none;cursor:pointer;outline-offset:4px;touch-action:manipulation}
+button{display:flex;align-items:center;justify-content:center;gap:8px;padding:0;background:none;transition:transform .13s ease,box-shadow .16s,background .15s}
+button:active:not(:disabled){transform:translateY(3px)}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid #1353ac}
+[hidden]{display:none!important}
+h1,h2,p{margin:0}
+svg{display:block;overflow:visible}
+button span:has(svg),.label span{display:inline-flex;align-items:center}
+#scenery{position:fixed;inset:0;overflow:hidden;pointer-events:none;background:linear-gradient(169deg,#62c6fb 1%,#94deff 48%,#c4efff 93%)}
+#scenery>svg{position:absolute;width:100%;height:100%;left:0;top:0}
+#scenery .balloon{position:absolute;left:2.6vw;top:28%;width:min(8vw,145px);height:auto;animation:float 7s ease-in-out alternate infinite}
+#scenery .far{left:auto;right:4.2vw;top:56%;width:min(5.4vw,87px);animation-delay:-2s}
+@keyframes float{to{transform:translateY(-14px) rotate(3deg)}}
+.page{position:relative;display:flex;margin:0 auto;min-height:100svh;flex-direction:column;justify-content:center;width:calc(var(--board) + var(--side) + var(--gap));padding:22px 0 38px}
+header,main,nav,h1,.cardHead,.turnbar,.label,.team,.scoreHead,.score,.small,.teamRight{display:flex;align-items:center}
+header{justify-content:space-between;margin:0 0 25px;padding:0 1px}
+nav{gap:14px}
+h1{line-height:1;gap:9px;user-select:none}
+.title{color:#15477f;letter-spacing:3px;font-size:clamp(34px,3.1vw,46px);position:relative;-webkit-text-stroke:2px;transform:skew(-7deg);font-weight:1000}
+.title:before{content:attr(data-title);position:absolute;inset:0;color:white;-webkit-text-stroke:10px white;z-index:-1;filter:drop-shadow(0 4px 0 #369adc)}
+#logo svg{height:65px;width:93px;filter:drop-shadow(0 4px 0 #369adc)}
+.tool{height:46px;min-width:46px;background:#fff;border-radius:50px;box-shadow:0 4px 0 #4eafe0,0 6px 10px #2182ac24;font-size:17px}
+.tool.help{padding:0 19px;gap:8px;letter-spacing:1px}
+.tool svg{width:23px;height:23px}
+main{gap:var(--gap);justify-content:center}
+#board,.card,dialog{background:white;box-shadow:0 7px 0 #b9e2f8,0 11px 0 #489fce85,0 22px 34px -10px #14609845;border-radius:32px}
+#board{width:var(--board);flex:none;aspect-ratio:1;user-select:none;position:relative;touch-action:manipulation;background:linear-gradient(#fff,#f8fcff);border:clamp(6px,.74vw,11px) solid white;isolation:isolate}
+#map,#fx,#pieces{position:absolute;inset:0;width:100%;height:100%}
+#fx{pointer-events:none;z-index:30}
+#pieces>button{position:absolute;translate:-50% -50%;width:6.15%;aspect-ratio:1;z-index:2;background:transparent;overflow:visible;border-radius:50%;transition:none}
+#pieces>button.parked{width:8.7%}
+#pieces .piece{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0px 2px 1px #10315342)}
+#pieces>button.choice{z-index:5;cursor:pointer;pointer-events:auto}
+#pieces>button.choice:before{position:absolute;content:"";inset:-6%;border:3px solid #163462;background:#fff9;border-radius:50%;box-shadow:0 0 0 3px #fff;animation:throb .78s ease-in-out infinite alternate}
+#pieces>button.choice:hover .piece{scale:1.15}
+#pieces>button.moving{z-index:20;pointer-events:none}
+#pieces .badge{position:absolute;bottom:-9%;right:-8%;color:white;line-height:1.52;min-width:1.52em;border-radius:50%;background:#14335e;font-size:clamp(10px,1vw,14px);border:1px solid white;z-index:1}
+@keyframes throb{to{scale:1.09;box-shadow:0 0 0 4px #ffe453,0 0 12px 6px #ffaf18a6}}
+.card{width:var(--side);padding:clamp(22px,2vw,30px);border-radius:29px;flex:none;position:relative}
+h2{font-size:27px;letter-spacing:1px;line-height:1.35;font-weight:900;-webkit-text-stroke:.45px}
+.cardHead{position:relative;margin-bottom:23px}
+#diceArt{position:absolute;right:-11px;bottom:-9px;width:111px;transform:rotate(4deg)}
+#diceArt svg{width:100%}
+.label,.scoreHead{font-size:16px;gap:7px;color:#455f83}
+.label svg{width:20px;height:20px;color:#6a87a7}
+.formSection{margin:0 0 22px}
+#counts,#moves{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:12px}
+.count{background:#f1f6fc;border:2px solid #e5edf7;box-shadow:0 2px 0 #dfebf7;border-radius:14px;height:46px;font-size:17px;gap:3px}
+.count b{font-size:20px;font-family:Verdana,sans-serif}
+.count[aria-pressed=true]{color:white;background:linear-gradient(#419dff,#247af3);border-color:#338afa;box-shadow:0 3px 0 #1164d8}
+#teams,#scores{display:grid;gap:9px;margin-top:12px}
+.team,.score{border-radius:14px;position:relative;gap:10px;padding:6px 15px 6px 10px;background:var(--tint);height:53px;font-size:17px;color:var(--deep)}
+.team:focus-within{outline:3px solid #255498}
+.teamRight{margin-left:auto;gap:9px;font-size:15px;color:var(--ink)}
+.teamRight svg{width:17px;height:17px;color:#4b678e}
+.team select{position:absolute;background:#fff;opacity:0;inset:0;width:100%;height:100%}
+.mini{width:38px;flex:none;filter:drop-shadow(0 2px 1px #14397426)}
+.off{filter:grayscale(1);opacity:.65}
+.primary{width:100%;height:58px;gap:11px;letter-spacing:2px;border-radius:18px;font-size:22px;font-weight:900;color:#4a310d;-webkit-text-stroke:.35px;box-shadow:inset 0 3px #ffe987,0 5px 0 #ed950d,0 8px 9px #f5ae2930;background:linear-gradient(#ffdf50,#ffbd21);margin:26px 0 6px}
+.primary svg{width:24px;height:24px}
+.primary:disabled{background:#e7f2fc;color:#5681a7;box-shadow:0 4px 0 #cbdff2}
+.primary:active:not(:disabled){box-shadow:0 2px 0 #ed950d}
+.turnbar{gap:11px}
+#turnIcon .mini{width:51px}
+#who{font-size:22px;color:var(--deep)}
+#owner,#sub{font-size:14px;color:var(--muted)}
+#owner{margin-top:2px}
+.small{margin-left:auto;background:#edf5ff;font-size:14px;border-radius:12px;gap:4px;padding:8px 10px}
+.small svg{width:17px;height:17px}
+.console{text-align:center;margin:19px 0 16px;background:var(--tint);border-radius:20px;padding:17px 6px 14px}
+.diceHolder{display:grid;place-items:center;min-height:85px}
+#dice{width:78px;filter:drop-shadow(0 5px 4px #0d437927)}
+#dice.rolling{animation:toss .34s ease-in-out}
+@keyframes toss{0%{transform:rotate(0deg)}45%{transform:translateY(-15px) rotate(195deg) scale(1.17)}100%{transform:rotate(360deg)}}
+#hint{margin:10px 0 3px;font-size:19px;font-weight:900}
+#sub{min-height:1.4em}
+#play .primary{margin:16px 0 23px}
+.scoreHead{justify-content:space-between;font-size:14px;padding:0 6px}
+#scores{gap:6px;margin-top:8px}
+.score{font-size:15px;height:40px;padding:3px 10px;background:#f5f8fc;border:2px solid transparent;gap:6px}
+.score.active{border-color:var(--color);background:var(--tint)}
+.score .mini{width:30px}
+.score small{font-size:13px;color:#637e99}
+.score .points{display:flex;align-items:center;gap:4px;margin-left:auto}
+.points i{width:12px;height:12px;border-radius:50%;background:#d9e4f0;box-shadow:inset 0 1px 2px #48618820}
+.points .good{background:var(--color)}
+.points b{margin-left:6px;color:var(--ink);font-size:14px}
+#moves:empty{display:none}
+#moves{margin:16px 0 23px;gap:5px;grid-template-columns:repeat(auto-fit,minmax(20%,1fr))}
+.move{display:flex;flex-direction:column;gap:3px;height:58px;line-height:1.2;border-radius:13px;box-shadow:0 4px 0 var(--deep);background:var(--color);color:#fff;font-size:15px}
+.move small{font-size:13px}
+#play[data-team="1"] .move{color:#603c08}
+dialog{padding:30px;width:min(92vw,410px);max-height:86svh;color:var(--ink);border:0;overflow:auto;box-shadow:0 6px 0 #b9e2f8,0 16px 55px #0d38655e}
+dialog::backdrop{background:#082f5b6b;backdrop-filter:blur(5px)}
+.close{position:absolute;right:21px;top:21px;width:35px;height:35px;background:#edf4fa;border-radius:50%}
+.close svg{width:18px}
+dialog h2{font-size:24px;margin:0 25px 20px 0}
+dialog p,dialog li{font-size:15px;line-height:1.75;font-weight:500;color:#496485}
+dialog li{margin:0 0 12px;padding-left:4px}
+dialog b,dialog li::marker{font-weight:800;color:var(--ink)}
+dialog ol{padding-left:20px;margin-bottom:0}
+.secondary{color:#3d6fae;background:#edf4fc;border-radius:14px;width:100%;height:45px;margin-top:18px}
+dialog .primary{height:52px;font-size:19px;margin-top:20px}
+.winner{text-align:center}
+.winner .mini{width:98px;margin:4px auto 10px}
+.winner h2{color:var(--deep);margin:4px 0}
+.winner p{font-size:16px}
+.launchOpts{display:flex;align-items:center;gap:8px;font-size:15px;padding:15px 0 0;border-top:1px solid #dde9f4}
+.launchOpts button{background:#e8f4ff;border-radius:10px;margin-left:auto;flex:1;height:40px}
+.launchOpts button[aria-pressed=true]{background:#247cf2;color:#fff}
+@media(hover:hover){
+  .tool:hover,.primary:not(:disabled):hover,.count:hover,.move:hover{transform:translateY(-2px);filter:brightness(1.04)}
+  .team:hover,.small:hover,.secondary:hover,.close:hover{filter:saturate(1.2) brightness(.97)}
+}
+@media(min-width:881px) and (max-height:745px){
+  :root{--board:min(596px, max(480px,calc(100svh - 112px)),calc(100vw - 420px))}
+  .page{padding:14px 0 27px}header{margin-bottom:16px}#logo svg{width:79px;height:54px}
+  .card{padding:22px 24px}.team{height:47px}.primary{height:51px;margin-top:20px}.formSection{margin-bottom:17px}
+  .cardHead{margin-bottom:16px}.console{margin:10px 0;padding:8px}#hint{margin:4px 0 0}
+  #play .primary,#moves{margin:12px 0 15px}.score{height:37px}
+}
+@media(min-width:881px){:root{--board:max(450px,min(728px,calc(100svh - 153px),calc(100vw - var(--side) - var(--gap) - 75px)))}}
+@media(max-width:1140px){#scenery .balloon{display:none}}
+@media(max-width:880px){
+  :root{--board:min(95vw,560px);--side:var(--board);--gap:20px}
+  .page{padding:12px 0 calc(25px + env(safe-area-inset-bottom));justify-content:flex-start}
+  main{flex-direction:column}header{margin:0 4px 12px}nav{gap:9px}.title{font-size:29px}.title:before{-webkit-text-stroke:7px white;filter:drop-shadow(0 3px 0 #369adc)}
+  .tool{min-width:39px;height:39px;font-size:15px;box-shadow:0 3px 0 #4eafe0}
+  .tool.help{padding:0 14px;gap:5px}.tool svg{width:20px;height:20px}#logo svg{width:68px;height:48px}h1{gap:4px}
+  #board{border-radius:22px;border-width:5px;box-shadow:0 5px 0 #b9e2f8,0 8px 0 #489fce85,0 12px 22px -10px #14609854}
+  .card{border-radius:23px;padding:17px 18px 18px}h2{font-size:21px}.cardHead{margin:0 0 13px}#diceArt{width:73px;right:0;bottom:-4px}
+  .formSection{margin-bottom:13px}#counts{gap:7px;margin:0;flex:1}
+  .formSection:not(.teams){display:flex;align-items:center;gap:10px}.label{font-size:14px;gap:4px}.label svg{width:17px}
+  .count{height:39px;font-size:14px;border-radius:11px;gap:1px}.count b{font-size:16px}
+  #teams,#scores{grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}.team{height:41px;gap:4px;padding:4px 7px;font-size:14px;border-radius:10px}
+  .teamRight{font-size:13px;gap:2px}.teamRight svg{width:13px}.mini{width:27px}
+  .primary{height:49px;margin:15px 0 4px;border-radius:15px;font-size:20px}
+  #play{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:8px}
+  .turnbar{grid-column:1/-1;gap:7px}#turnIcon .mini{width:37px}#who{font-size:18px}
+  #owner{font-size:12px;margin:0}.small{padding:6px 9px}
+  .console{display:flex;align-items:center;text-align:left;padding:10px 0;background:transparent;margin:0;gap:11px}
+  .diceHolder{min-height:59px;padding-left:2px}#dice{width:52px}
+  #hint{font-size:16px;margin:0 0 4px}#sub{font-size:12px}
+  #play .primary{width:110px;margin:0 0 4px;gap:4px;letter-spacing:1px;font-size:17px}
+  #play .primary svg{width:20px}#play .primary:disabled{font-size:15px}
+  #play:has(#roll[hidden]) .console{grid-column:1/-1;justify-content:center}
+  #moves{grid-column:1/-1;margin:0 0 12px;gap:9px}.move{height:46px;gap:1px}
+  .scoreHead{display:none}#scores{grid-column:1/-1;margin-top:4px}.score{gap:4px;font-size:14px;height:35px;padding:3px 6px;border-radius:11px}
+  .score .mini{width:23px}.score small{font-size:12px}.points i{display:none}.points b{font-size:13px}
+  #pieces>button.choice:before{border-width:2px}
+}
+@media(max-width:375px){
+  .card{padding:14px 12px}.team .mini{width:22px}.team{gap:3px;font-size:13px}#logo svg{width:53px}
+  .title{font-size:24px}.tool.help{padding:0 10px}#hint{font-size:14px}#play .primary{width:90px}
+  .formSection:not(.teams) .label span,.teamRight svg{display:none}
+}
+@media(prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition:none!important}}
+@media(max-width:880px){.page{width:var(--board)} #scenery>svg{width:175%;left:-36%}}
+@media(max-width:375px){.teamRight svg{display:block}.team{padding:3px 5px}}
+@media(min-width:881px) and (max-height:745px){:root{--board:max(450px,min(615px,calc(100svh - 116px),calc(100vw - var(--side) - var(--gap) - 75px)))}}
+#diceArt{bottom:3px}
+.title{-webkit-text-stroke:1.1px}
+#fx{overflow:clip;inset:-2%;width:104%;height:104%}
+@media(max-width:880px) and (max-height:810px) and (orientation:portrait){
+  :root{--board:min(95vw,max(302px,calc(100svh - 369px)));--gap:15px}
+  .page{padding:6px 0 19px}header{margin-bottom:7px}
+  .card{padding:13px 14px 14px}.cardHead{margin-bottom:9px}.formSection{margin-bottom:9px}
+  #diceArt{width:65px;bottom:0}.team{height:37px}#teams{margin-top:4px;gap:6px}
+  .primary{height:46px;margin:12px 0 3px}
+  .console{padding:6px 0}#hint{font-size:14px}.score{height:32px}
+  #moves{margin-bottom:9px}
+}
+@media(min-width:676px) and (max-width:880px) and (orientation:landscape){
+  :root{--board:min(50vw,calc(100svh - 90px));--side:min(44vw,370px);--gap:14px}
+  main{flex-direction:row}.page{width:calc(var(--board) + var(--gap) + var(--side));padding:6px 0 20px}
+  header{margin-bottom:8px}.card{padding:13px}
+  .team{font-size:13px;gap:2px}.teamRight{font-size:12px}
+  .formSection:not(.teams) .label span{display:none}.count{font-size:13px}
+  .score{font-size:12px}.score small{font-size:11px}
+  #hint{font-size:14px}#sub{font-size:11px}
+  #dice{width:44px}#play .primary{width:92px;font-size:15px}
+}
+@media(max-width:399px){#logo svg{width:46px}.title{font-size:23px}.title:before{-webkit-text-stroke:6px white}header nav{gap:6px}.tool.help{padding:0 8px}.tool {min-width:34px;height:34px}} @media(max-width:358px){#logo{display:none}}</style>
+</head>
+<body>
+<div id="scenery" aria-hidden="true"></div>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" id="library" aria-hidden="true"></svg>
+<div class="page">
+<header>
+  <h1><a style="color:inherit;text-decoration:none;display:flex;align-items:center;gap:3px" href="./index.html" title="遊戲大堂" aria-label="返回遊戲大堂"><svg width="15" height="28" viewBox="0 0 15 28"><path d="M12 5 3 14 12 23" stroke="white" stroke-width="5" stroke-linecap="round" fill="none" stroke-linejoin="round"/></svg><span id="logo" aria-hidden="true"></span><span class="title" data-title="飛行棋">飛行棋</span></a></h1>
+  <nav aria-label="遊戲選項">
+    <button class="tool" id="home" aria-label="返回設定" title="返回設定" hidden></button>
+    <button class="tool" id="sound"></button>
+    <button class="tool help" id="help"><span id="book"></span>玩法</button>
+  </nav>
+</header>
+<main>
+  <section id="board" aria-label="飛行棋棋盤">
+    <svg id="map" viewBox="0 0 800 800" aria-hidden="true"></svg>
+    <div id="pieces"></div>
+    <div id="fx" aria-hidden="true"></div>
+  </section>
+  <section class="card" id="control" aria-label="遊戲操作">
+    <div id="setup">
+      <div class="cardHead"><h2>遊戲設定</h2><span id="diceArt" aria-hidden="true"></span></div>
+      <div class="formSection">
+        <div class="label"><span data-icon="users"></span>玩家人數</div>
+        <div id="counts" role="group" aria-label="真人玩家人數"></div>
+      </div>
+      <div class="formSection teams">
+        <div class="label"><span data-icon="flag"></span>參賽隊伍</div>
+        <div id="teams"></div>
+      </div>
+      <button class="primary" id="start"><span data-icon="play"></span>開始遊戲</button>
+    </div>
+    <div id="play" hidden>
+      <div class="turnbar"><span id="turnIcon"></span><div><h2 id="who"></h2><p id="owner"></p></div><button id="speed" class="small" aria-label="切換遊戲速度"></button></div>
+      <div class="console">
+        <div class="diceHolder"><div id="dice"></div></div>
+        <div id="updates" role="status"><div id="hint"></div><div id="sub"></div></div>
+      </div>
+      <div id="moves" role="group" aria-label="揀一架飛機"></div>
+      <button class="primary" id="roll"><span data-icon="die"></span><span id="rollText"></span></button>
+      <div class="scoreHead"><span>隊伍</span><span>抵達終點</span></div>
+      <div id="scores"></div>
+    </div>
+  </section>
+</main>
+</div>
+<dialog id="modal" aria-labelledby="modalTitle">
+  <button class="close" id="close" aria-label="關閉"><span data-icon="close"></span></button>
+  <div id="modalContent"></div>
+</dialog>
+<script>
+// Progress is relative to the owner. Only 1…51 share the outer track.
+globalThis.Flight = (() => {
+  const ring = (team, progress) => (13 * team + 1 + progress) % 52;
+  const shared = pos => pos > 0 && pos <= 51;
+
+  function route(from, die, path) {
+    let pos = from;
+    const visit = (next, kind) => {
+      pos = next;
+      path?.push({ pos, kind });
+    };
+    if (from === -1) {
+      visit(0, 'launch');
+      return pos;
+    }
+    for (let i = 1; i <= die; i++) {
+      const step = from + i;
+      visit(step > 57 ? 114 - step : step, 'step');
+    }
+    // A shortcut may combine with one colour jump, in either order.
+    if (pos === 19) visit(31, 'fly');
+    if (pos < 51 && pos % 4 === 3) visit(pos + 4, 'jump');
+    if (pos === 19) visit(31, 'fly');
+    return pos;
+  }
+
+  function moves(positions, team, die, minLaunch = 6) {
+    const legal = [];
+    if (!Number.isInteger(die) || die < 1 || die > 6) return legal;
+    positions[team].forEach((from, plane) => {
+      if (from === 57 || (from === -1 && die < minLaunch)) return;
+      const path = [], captures = [];
+      const to = route(from, die, path);
+      if (shared(to)) {
+        const target = ring(team, to);
+        positions.forEach((fleet, opponent) => {
+          if (opponent === team) return;
+          fleet.forEach((pos, index) => {
+            if (shared(pos) && ring(opponent, pos) === target)
+              captures.push({ team: opponent, plane: index });
+          });
+        });
+      }
+      legal.push({ plane, from, to, path, captures });
+    });
+    return legal;
+  }
+
+  function apply(positions, team, move) {
+    const next = positions.map(fleet => fleet.slice());
+    next[team][move.plane] = move.to;
+    for (const victim of move.captures) next[victim.team][victim.plane] = -1;
+    return next;
+  }
+
+  // Estimate progress at risk on each opponent's next roll, including jumps.
+  function exposure(positions, team) {
+    let risk = 0;
+    positions.forEach((fleet, opponent) => {
+      if (opponent === team) return;
+      for (let die = 1; die <= 6; die++) {
+        let worst = 0;
+        for (const from of fleet) {
+          if (from < 0 || from >= 51) continue;
+          const to = route(from, die);
+          if (!shared(to)) continue;
+          let loss = 0;
+          for (const pos of positions[team]) {
+            if (shared(pos) && ring(team, pos) === ring(opponent, to)) loss += pos + 6;
+          }
+          worst = Math.max(worst, loss);
+        }
+        risk += worst / 6;
+      }
+    });
+    return risk;
+  }
+
+  function choose(positions, team, legal) {
+    if (legal.length <= 1) return legal[0];
+    let best, high = -Infinity;
+    for (const move of legal) {
+      const { from, to, captures } = move;
+      let score = to - from + (to === 57 ? 30 : 0) + (from === -1 ? 9 : 0);
+      if (from <= 51 && to >= 52) score += 6;
+      for (const victim of captures) score += 7 + positions[victim.team][victim.plane];
+      score -= exposure(apply(positions, team, move), team);
+      if (score > high) {
+        high = score;
+        best = move;
+      }
+    }
+    return best;
+  }
+
+  return { ring, moves, apply, choose };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = globalThis.Flight;
+
+'use strict';
+const $ = id=>document.getElementById(id);
+const teams=[
+  {name:'藍隊',color:'#338bff',deep:'#1666d4',light:'#67bfff',tint:'#e8f3ff',shadow:'#1555be'},
+  {name:'黃隊',color:'#ffbe19',deep:'#b66505',light:'#ffe557',tint:'#fff5d9',shadow:'#e78705'},
+  {name:'綠隊',color:'#2bca89',deep:'#098255',light:'#61e9a9',tint:'#e2faef',shadow:'#039f6e'},
+  {name:'紅隊',color:'#ff585b',deep:'#df3747',light:'#ff9281',tint:'#ffebeb',shadow:'#d62843'}
+];
+const vars=t=>Object.entries(teams[t]).map(([k,v])=>`--${k}:${v}`).join(';');
+const icons={
+  sound:'<path d="M11 4 5.9 8.4H3v7.2h2.9L11 20z" fill="currentColor"/><path d="M15.5 8a5.6 5.6 0 0 1 0 8M18.6 4.5a10 10 0 0 1 0 15"/>',
+  mute:'<path d="M11 4 5.9 8.4H3v7.2h2.9L11 20z" fill="currentColor"/><path d="m16 9 6 6m0-6-6 6"/>',
+  book:'<path d="M12 6Q8.5 3 2 5v14q6-2.1 10 1 4-3.1 10-1V5q-6.5-2-10 1v14"/>',
+  users:'<circle cx="9" cy="7.5" r="3.7"/><path d="M2 20v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1zm14-16a3.6 3.6 0 0 1 0 7m2 2.5q4 1 4 6"/>',
+  flag:'<path d="M5 22V3m0 1q3-2 8 0t8 0v10q-3 2-8 0t-8 0"/>',
+  down:'<path d="m6 9 6 6 6-6" stroke-width="2.8"/>',
+  play:'<path d="M5 4Q5 1.4 7.6 2.8L21 11q1.6 1 0 2L7.6 21.2Q5 22.6 5 20z" fill="currentColor" stroke="none"/>',
+  close:'<path d="m5 5 14 14M19 5 5 19"/>',
+  speed:'<path d="m3 5 8 7-8 7zm10 0 8 7-8 7z" fill="currentColor" stroke-width="1.5"/>',
+  die:'<rect x="3" y="3" width="18" height="18" rx="4"/><path stroke-width="3.1" d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01"/>',
+  home:'<path d="m2 11 10-8 10 8m-17-2v11a1 1 0 0 0 1 1h4v-7h4v7h4a1 1 0 0 0 1-1V9"/>'
+};
+const icon=k=>`<svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">${icons[k]}</svg>`;
+const use=(id,x,y,w,rot=0)=>`<use href="#${id}" x="${-w/2}" y="${-w/2}" width="${w}" height="${w}" transform="translate(${x} ${y}) rotate(${rot})"/>`;
+const mini=t=>`<svg viewBox="0 0 100 100" class="mini" aria-hidden="true">${use('plane'+t,50,50,100,40)}</svg>`;
+const star='M0 -38 Q2 -38 4 -34L13 -15L34 -12Q42 -11 36 -5L20 10L24 31Q25 38 18 35L0 25L-18 35Q-25 38 -24 31L-20 10L-36 -5Q-42 -11 -34 -12L-13 -15L-4 -34Q-2 -38 0 -38';
+function art(){
+  document.querySelectorAll('[data-icon]').forEach(s=>s.innerHTML=icon(s.dataset.icon));
+  $('book').innerHTML=icon('book');
+  $('home').innerHTML=icon('home');
+  $('library').innerHTML=`<defs>
+  <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff877"/><stop offset=".49" stop-color="#ffdb31"/><stop offset="1" stop-color="#ffa30d"/></linearGradient>
+  <linearGradient id="ivory" x2=".2" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#e8f3ff"/></linearGradient>
+  <symbol id="tinyPlane" viewBox="-12 -12 24 24"><path fill="currentColor" d="M-2 -4Q-2 -11 0 -11T2 -4L10 1V4L2 2V7L5.5 9V11L0 10L-5.5 11V9L-2 7V2L-10 4V1Z"/></symbol>
+  ${teams.map(({color:c,shadow:s,light:l},t)=>`
+    <linearGradient id="color${t}" x1="0" y1="0" x2=".25" y2="1"><stop stop-color="${l}"/><stop offset=".73" stop-color="${c}"/></linearGradient>
+    <linearGradient id="hull${t}"><stop stop-color="${c}"/><stop offset=".35" stop-color="${l}"/><stop offset=".78" stop-color="${c}"/><stop offset="1" stop-color="${s}"/></linearGradient>
+    <symbol id="plane${t}" viewBox="0 0 100 100">
+      <g stroke-linejoin="round" stroke-linecap="round">
+      <path d="M40 34Q39 4 50 4T60 34L90 52Q94 54 94 59V65Q94 69 90 68L59 60L56 78L69 86V94L50 91L31 94V86L44 78L41 60L10 68Q6 69 6 65V59Q6 54 10 52Z" fill="${s}" stroke="white" stroke-width="6"/>
+      <g stroke="${s}" stroke-width="3">
+      <rect x="22" y="37" width="9" height="19" rx="4" fill="white"/><rect x="69" y="37" width="9" height="19" rx="4" fill="white"/>
+      <path fill="url(#color${t})" d="M44 30 10 51Q6 53 6 58V63Q6 66 10 65L46 56H54L90 65Q94 66 94 63V58Q94 53 90 51L56 30ZM45 75 32 85V91L50 87L68 91V85L55 75Z"/>
+      <path fill="url(#hull${t})" d="M50 4C35 4 39 47 41 59L45 81Q50 92 55 81L59 59C61 47 65 4 50 4Z"/>
+      </g>
+      <path d="M14 56 32 45M86 56 68 45M46 16Q47 10 51 10" stroke="white" stroke-width="3.3" opacity=".85"/>
+      <path d="M42 27Q50 18 58 27L57 34Q50 30 43 34Z" fill="#234b77" stroke="white" stroke-width="1.9"/>
+      <path d="M45 27Q48 24 52 25" fill="none" stroke="#7bddff" stroke-width="2.4"/>
+      <path d="M47 42V60" stroke="white" opacity=".6" stroke-width="3.4"/>
+      </g>
+    </symbol>`).join('')}
+  </defs>`;
+  $('logo').innerHTML=`<svg viewBox="0 0 100 70" fill="none">
+    <g stroke="white" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 45H24M13 33H31M17 56H34" stroke-width="5"/>
+    <g transform="rotate(-21 52 35)">
+    <path d="M28 42 16 19Q14 15 20 15H29L41 29H55L35 5H49L76 28H81Q98 28 99 38Q99 47 81 47H72L47 62H31L48 46Z" fill="#297ff5" stroke-width="7"/>
+    <path d="M26 38 15 17H29L41 31Z" fill="#ff595a" stroke="none"/>
+    <path d="M20 34 82 28Q95 28 99 37Q99 48 76 48H43Q26 47 20 34" fill="white"/>
+    <path d="M30 41Q51 43 99 37Q99 48 75 48H44Q34 47 30 41" fill="#ffd13f" stroke="none"/>
+    <path d="M77 32 91 31 96 35 76 37Z" fill="#15477f" stroke="none"/>
+    <path d="m70 41-23 20H31l19-20" fill="#319afa" stroke-width="2.5"/>
+    <path d="M45 36h.2M54 35h.2M63 34h.2" stroke="#2762a5" stroke-width="4.6"/>
+    </g></g></svg>`;
+  $('diceArt').innerHTML=`<svg viewBox="0 0 116 74">
+    <g stroke="#f9aa19" stroke-width="3.8" stroke-linecap="round"><path d="M10 23 4 18M22 15 20 6M45 10 48 4"/></g>
+    <g transform="translate(39 45) rotate(-17) scale(.46)">${cube(5,0)}</g>
+    <g transform="translate(79 34) rotate(16) scale(.56)">${cube(3,3)}</g></svg>`;
+  sky(); boardArt();
+}
+function cube(n,t){
+  const dots=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
+  const color=t==null?'url(#ivory)':`url(#color${t})`;
+  return `<rect x="-49" y="-39" width="98" height="91" rx="21" fill="${t==null?'#adc9e2':teams[t].shadow}"/>
+  <rect x="-49" y="-49" width="98" height="91" rx="21" fill="${color}" stroke="${t==null?'#d2e3ef':teams[t].color}" stroke-width="2"/>
+  <path d="M-42-24Q-42-42-26-42H11" stroke="white" stroke-opacity=".56" stroke-width="4" stroke-linecap="round" fill="none"/>
+  ${dots[n].map(i=>`<circle cx="${(i%3-1)*24}" cy="${(Math.floor(i/3)-1)*24-4}" r="${n===1?13:8}" fill="${t==null?(n===1?'#ff525a':'#214475'):'white'}"/>`).join('')}`;
+}
+function sky(){
+  const cloud=(x,y,s,opacity=1)=>`<g transform="translate(${x} ${y}) scale(${s})" opacity="${opacity}">
+  <path d="M-151 0a42 42 0 0 1 51-40 59 59 0 0 1 74-38 69 69 0 0 1 130 34A49 49 0 0 1 158 0Z" fill="url(#csky)"/>
+  <path d="M-151 0a34 34 0 0 1 45-22q27-41 81-19 45-47 104-6 43-8 79 47Z" fill="#e5f7ff" opacity=".65"/></g>`;
+  const balloon=(cl,c,l)=>`<svg viewBox="0 0 100 128" class="balloon ${cl}">
+    <path d="m37 85 5 20h16l5-20" stroke="#8e7160" stroke-width="2" fill="none"/>
+    <path d="M38 99H62L60 111Q50 118 40 111Z" fill="#ac6b49"/><rect x="37" y="98" width="26" height="6" rx="2" fill="#ffb562"/>
+    <path d="M37 90C30 75 6 65 6 38C6 -12 94 -12 94 38C94 65 70 75 63 90Z" fill="${c}"/>
+    <path d="M40 90C31 68 20 56 20 35C20 -10 80 -10 80 35C80 56 69 68 60 90Z" fill="#fff9e7"/>
+    <path d="M46 90C44 70 35 51 35 34C35 -10 65 -10 65 34C65 51 56 70 54 90Z" fill="${l}"/>
+    <path d="M80 12C100 30 76 74 27 77Q34 85 37 90H63C70 75 94 65 94 38Q94 21 80 12Z" fill="#953c42" opacity=".11"/>
+    <rect x="36" y="86" width="28" height="6" rx="3" fill="${c}"/>
+    <ellipse transform="rotate(28 15 29)" cx="15" cy="29" rx="3" ry="8" fill="#fff" opacity=".55"/></svg>`;
+  $('scenery').innerHTML=`<svg viewBox="0 0 1600 1000" preserveAspectRatio="none">
+    <defs><linearGradient id="csky" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#f4fbff"/></linearGradient></defs>
+    <g fill="none" stroke="#fff" stroke-width="3.5" stroke-dasharray="11 14" opacity=".78" stroke-linecap="round">
+    <path d="M-20 730Q230 760 166 555C126 445 27 536 119 574T330 463M1234 123C1405 314 1491 430 1545 347S1399 281 1469 176Q1500 128 1620 95"/></g>
+    <g fill="white" opacity=".9">${[[118,140,13],[182,330,9],[67,711,12],[1400,122,13],[1517,488,10],[1358,796,15],[367,76,9],[1188,912,8],[1550,664,16],[135,100,6],[1534,466,5]].map(([x,y,r])=>`<path transform="translate(${x} ${y}) scale(${r})" d="M0 -1Q.1 0 1 0Q.1 .1 0 1Q-.1 .1 -1 0Q-.1 0 0 -1"/>`).join('')}</g>
+    ${cloud(47,235,1.18,.6)}${cloud(1433,239,.67,.4)}${cloud(1628,440,1.05,.72)}${cloud(22,663,.72,.47)}
+    <path fill="#e0f7ff" d="M0 743Q86 720 140 840Q311 693 400 881H1170Q1250 718 1419 790Q1510 652 1600 699V1000H0Z"/>
+    <path fill="white" d="M0 831Q134 812 168 913Q283 870 361 951Q491 865 625 952Q785 894 843 950Q1060 836 1180 925Q1318 768 1418 872Q1489 783 1600 795V1000H0Z"/>
+    <path fill="#f0fbff" d="M0 904Q70 880 152 955Q239 930 300 1000H0ZM1120 1000Q1342 867 1470 952Q1532 877 1600 870V1000Z"/>
+    </svg>${balloon('near','#ff6e5b','#ff8671')}${balloon('far','#faaa28','#ffca40')}`;
+}
+const turnPoint=([x,y],t)=>[[x,y],[800-y,x],[800-x,800-y],[y,800-x]][t];
+const quarter=[[42,400],[42,350],[42,300],[77,265],[127,265],[177,265],[227,265],[265,227],[265,177],[265,127],[265,77],[300,42],[350,42]];
+const ringPath=teams.flatMap((_,t)=>quarter.map(p=>turnPoint(p,t)));
+const parking=[[65,65],[153,65],[65,153],[153,153]];
+function coords(t,p,i=0){
+  if(p<0)return turnPoint(parking[i],t);
+  if(!p)return turnPoint([29,237],t);
+  if(p<=51)return ringPath[Flight.ring(t,p)];
+  return turnPoint([48+51*(p-51),400],t);
+}
+function direction(t,p){
+  if(p<0)return 45+90*t;
+  if(!p)return 164+t*90;
+  if(p>=51)return 90+90*t;
+  const [x,y]=coords(t,p),[a,b]=coords(t,p+1);
+  return Math.atan2(b-y,a-x)*180/Math.PI+90;
+}
+function boardArt(){
+  let map=`<rect x="1.5" y="1.5" width="797" height="797" rx="30" fill="#f8fcff" stroke="#dfedf8" stroke-width="3"/>
+    <polygon points="${ringPath.join(' ')}" fill="white" stroke="#e6f1fc" stroke-width="53" stroke-linejoin="round"/>
+    <polygon points="${ringPath.join(' ')}" fill="#f7fbff" stroke="#fff" stroke-width="48" stroke-linejoin="round"/>`;
+  for(let t=0;t<4;t++){
+    const {color:c,shadow:s}=teams[t];
+    map+=`<g id="airport${t}" transform="rotate(${t*90} 400 400)">
+      <rect x="9" y="12" width="200" height="200" rx="36" fill="${s}"/>
+      <rect x="9" y="8" width="200" height="200" rx="36" fill="url(#color${t})"/>
+      <rect x="18" y="17" width="182" height="182" rx="28" fill="none" stroke="white" stroke-width="2.6" stroke-dasharray="8 9" opacity=".76"/>
+      ${parking.map(([x,y])=>`<circle cx="${x}" cy="${y+2}" r="37.5" fill="${s}" opacity=".62"/><circle cx="${x}" cy="${y}" r="36.5" fill="#fff"/><circle cx="${x}" cy="${y}" r="31" fill="${teams[t].tint}"/><circle cx="${x}" cy="${y}" r="10" fill="${c}" opacity=".22"/>`).join('')}
+      <path d="M30 232l9 50" stroke="${c}" stroke-width="4" stroke-dasharray="5 4"/>
+      <circle cx="29" cy="237" r="20.5" stroke="${c}" stroke-width="3" fill="white"/>
+      <g style="color:${s}">${use('tinyPlane',29,237,32,165)}</g>
+      <path d="M61 400H330" fill="none" stroke="${c}" stroke-width="50" stroke-opacity=".16"/>
+      <path d="M573 265V535" stroke="${c}" stroke-width="4" stroke-dasharray="8 9" stroke-linecap="round"/>
+      <g color="${c}"><circle cx="573" cy="329" r="21" fill="#f7fbff"/>${use('tinyPlane',573,329,40,180)}</g>
+      <path d="m563 465 10 10 10-10" fill="none" stroke="${c}" stroke-linecap="round" stroke-linejoin="round" stroke-width="6"/>
+      <path d="M328 328 400 400 328 472Z" fill="${c}" stroke="white" stroke-width="4" stroke-linejoin="round"/>
+      ${[1,2,3,4,5].map(i=>`<g transform="translate(${42+i*51} 400)">
+        <rect x="-22" y="-22" width="44" height="44" rx="13" fill="url(#color${t})"/>
+        <path d="m-5-10 11 10-11 10" stroke="white" stroke-width="6.2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+        </g>`).join('')}
+    </g>`;
+  }
+  map+=ringPath.map(([x,y],i)=>{
+    const t=i%4, next=ringPath[(i+1)%52];
+    const arrow=Math.atan2(next[1]-y,next[0]-x)*180/Math.PI;
+    const type=i%13;
+    const mark=type===7?`<g color="#fff">${use('tinyPlane',0,0,33,90+90*Math.floor(i/13))}</g>`:
+      type===0||type===3||type===10?`<path d="m-6 -9 10 9-10 9" stroke="white" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" fill="none" transform="rotate(${arrow})"/>`:
+      '<circle r="6" fill="#fff" opacity=".42"/>';
+    return `<g transform="translate(${x} ${y})"><circle cy="2" r="21.7" fill="${teams[t].shadow}"/><circle r="21.5" fill="url(#color${t})"/>${mark}</g>`;
+  }).join('');
+  $('map').innerHTML=map+`<g transform="translate(400 400)">
+    <circle r="52" fill="#fff"/><circle r="46" fill="#224678"/>
+    <path d="${star}" transform="translate(0 1)" stroke="#e78800" stroke-width="3" fill="#ec8c1a"/>
+    <path d="${star}" transform="translate(0 -2)" fill="url(#gold)"/>
+    <path d="m-26-5 18-2 8-18" fill="none" stroke="#fffbb0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+}
+
+art();
+const $modal=$('modal'), KEY='skyflight.hk.1';
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function read(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}}
+function write(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
+function erase(k){try{localStorage.removeItem(k)}catch{}}
+const fresh=()=>teams.map(()=>[-1,-1,-1,-1]);
+const enabled=seats=>seats.filter(Boolean).length>=2 && seats.includes(1);
+const goodSeats=seats=>Array.isArray(seats)&&seats.length===4&&seats.every(v=>[0,1,2].includes(v))&&enabled(seats);
+const config=read(KEY+'.config');
+let seats=goodSeats(config?.seats)?config.seats:[1,2,2,2];
+let minLaunch=[4,5,6].includes(config?.minLaunch)?config.minLaunch:6;
+let sound=read(KEY+'.sound')!==false,fast=read(KEY+'.fast')===true;
+let g=null,mode='setup',epoch=0,legal=[],audio;
+const active=()=>seats.map((s,t)=>s?t:-1).filter(t=>t>=0);
+const name=t=>seats[t]===2?'電腦':seats[t]===1?'玩家 '+seats.slice(0,t+1).filter(s=>s===1).length:'留空';
+function saveSettings(){if(enabled(seats))write(KEY+'.config',{seats,minLaunch})}
+function soundButton(){
+  $('sound').innerHTML=icon(sound?'sound':'mute');
+  $('sound').setAttribute('aria-label',$('sound').title=sound?'關閉音效':'開啟音效');
+  $('sound').setAttribute('aria-pressed',sound);
+}
+function playNote(freq=560,delay=0,length=.1,volume=.05){
+  if(!sound)return;
+  try{
+    audio??=new (window.AudioContext||window.webkitAudioContext)();
+    if(audio.state==='suspended')audio.resume().catch(()=>{});
+    const time=audio.currentTime+delay,osc=audio.createOscillator(),gain=audio.createGain();
+    osc.type='sine';osc.frequency.setValueAtTime(freq,time);
+    gain.gain.setValueAtTime(.0001,time);gain.gain.exponentialRampToValueAtTime(volume,time+.008);
+    gain.gain.exponentialRampToValueAtTime(.0001,time+length);
+    osc.connect(gain).connect(audio.destination);osc.start(time);osc.stop(time+length+.01);
+  }catch{}
+}
+const chime=(...notes)=>notes.forEach((f,i)=>playNote(f,i*.085,.22));
+function setup(){
+  $('setup').hidden=false;
+  $('play').hidden=$('home').hidden=true;
+  const count=seats.filter(s=>s===1).length;
+  $('counts').innerHTML=[1,2,3,4].map(k=>`<button class="count" aria-label="${k} 人" data-num="${k}" aria-pressed="${count===k}"><b>${k}</b>人</button>`).join('');
+  $('teams').innerHTML=teams.map(({name:label},t)=>`<div class="team ${seats[t]?'':'off'}" style="${vars(t)}">${mini(t)}${label}
+    <span class="teamRight">${name(t)}${icon('down')}</span>
+    <select aria-label="${label}成員" data-seat="${t}">${[[1,'真人玩家'],[2,'電腦'],[0,'留空']].map(([v,label])=>`<option value="${v}"${v===seats[t]?' selected':''}>${label}</option>`).join('')}</select></div>`).join('');
+  $('start').disabled=!enabled(seats);
+  $('start').innerHTML=enabled(seats)?icon('play')+'開始遊戲':count===0?'請加入真人玩家':'請加入對手';
+  draw();saveSettings();
+}
+$('counts').onclick=e=>{
+  const btn=e.target.closest('[data-num]');if(!btn)return;
+  const n=Number(btn.dataset.num);
+  seats=[[1,2,2,2],[1,0,1,0],[1,1,1,0],[1,1,1,1]][n-1].slice();
+  playNote();setup();$('counts').children[n-1].focus({preventScroll:true});
+};
+$('teams').onchange=e=>{
+  const t=Number(e.target.dataset.seat);
+  seats[t]=Number(e.target.value);
+  playNote(620);setup();$('teams').querySelectorAll('select')[t].focus({preventScroll:true});
+};
+$('sound').onclick=()=>{sound=!sound;write(KEY+'.sound',sound);playNote();soundButton()};
+function speedButton(){
+  $('speed').innerHTML=icon('speed')+(fast?'2×':'1×');
+  $('speed').title=fast?'切換至正常速度':'加快遊戲';
+  $('speed').setAttribute('aria-pressed',fast);
+}
+$('speed').onclick=()=>{fast=!fast;write(KEY+'.fast',fast);playNote();speedButton()};
+function sprite(t,angle){
+  return `<svg class="piece" aria-hidden="true" viewBox="0 0 100 100">${use('plane'+t,50,50,100,angle)}</svg>`;
+}
+function draw(moving=-1){
+  const pieces=[];
+  teams.forEach((team,t)=>{
+    $('airport'+t).style.opacity=seats[t]?1:.42;
+    if(!seats[t])return;
+    const fleet=g?.positions[t]??[-1,-1,-1,-1];
+    const stacks=new Map();
+    fleet.forEach((p,i)=>{
+      if(p===57||(moving===i&&g?.t===t))return;
+      const key=p<0?'P'+i:p;
+      if(!stacks.has(key))stacks.set(key,[]);
+      stacks.get(key).push(i);
+    });
+    stacks.forEach(group=>{
+      const i=group[0],p=fleet[i],parked=p<0;
+      const choice=mode==='choose'&&g.t===t&&legal.some(m=>m.plane===i);
+      const [x,y]=coords(t,p,i);
+      const id=team.name+' '+(i+1)+' 號機';
+      const badge=group.length>1?'×'+group.length:choice?i+1:'';
+      pieces.push(`<button class="${parked?'parked ':''}${choice?'choice':''}" ${choice?`data-plane="${i}"`:'disabled tabindex="-1"'} aria-label="${id}${group.length>1?'，同格 '+group.length+' 架':''}" style="left:${x/8}%;top:${y/8}%">${sprite(t,direction(t,p))}${badge?`<span class="badge">${badge}</span>`:''}</button>`);
+    });
+  });
+  $('pieces').innerHTML=pieces.join('');
+}
+function die(n){
+  $('dice').innerHTML=`<svg viewBox="-54 -54 108 110" role="img" aria-label="${n} 點">${cube(n)}</svg>`;
+}
+function showTurn(){
+  const t=g.t;
+  $('play').setAttribute('style',vars(t));$('play').dataset.team=t;
+  $('turnIcon').innerHTML=mini(t);
+  $('who').textContent=teams[t].name+'回合';
+  $('owner').textContent=name(t)+' · 第 '+g.round+' 輪';
+  $('scores').innerHTML=active().map(i=>{
+    const n=g.positions[i].filter(p=>p===57).length;
+    return `<div style="${vars(i)}" class="score ${i===t?'active':''}">${mini(i)}${teams[i].name}<small>${name(i)}</small>
+      <span class="points">${[1,2,3,4].map(j=>`<i class="${j<=n?'good':''}"></i>`).join('')}<b>${n} / 4</b></span></div>`;
+  }).join('');
+}
+function status(hint,sub,btn,ok=false){
+  $('hint').textContent=hint;$('sub').textContent=sub;
+  $('rollText').textContent=btn;$('roll').disabled=!ok;
+  $('roll').hidden=!btn;
+  if(btn)$('moves').replaceChildren();
+}
+function start(restore){
+  epoch++;legal=[];
+  g=restore||{positions:fresh(),t:active().find(t=>seats[t]===1),round:1,die:null,bonus:false,seats:seats.slice(),minLaunch,rolls:0};
+  $('setup').hidden=true;$('play').hidden=$('home').hidden=false;
+  speedButton();die(g.die||5);
+  if(!restore){chime(440,659,880);window.scrollTo(0,0)}
+  if(g.die){showTurn();afterRoll()}else turn();
+}
+function goHome(){
+  epoch++;g=null;legal=[];mode='setup';erase(KEY);$('fx').replaceChildren();
+  $('dice').classList.remove('rolling');setup();window.scrollTo(0,0);
+}
+const launchRule=()=>minLaunch===6?'擲到 6 點起飛':`擲到 ${minLaunch} 點或以上起飛`;
+const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function later(ms,id=epoch){
+  await pause(fast?Math.ceil(ms/2):ms);
+  while(id===epoch&&($modal.open||document.hidden))await pause(90);
+  return epoch===id;
+}
+async function turn(){
+  mode='roll';legal=[];write(KEY,g);showTurn();draw();
+  const human=seats[g.t]===1;
+  const grounded=g.positions[g.t].every(p=>p<0||p===57);
+  const msg=g.bonus?'6 點獎勵，再擲一次':grounded?launchRule():'擲到 6 點可以再擲一次';
+  status(human?'輪到你擲骰':'電腦準備擲骰',msg,human?'擲骰':'電腦回合',human);
+  if(!human&&await later(420))roll();
+}
+function randomDie(){
+  if(!globalThis.crypto?.getRandomValues)return 1+Math.floor(Math.random()*6);
+  const a=new Uint8Array(1);
+  do{crypto.getRandomValues(a)}while(a[0]>251);
+  return a[0]%6+1;
+}
+async function roll(){
+  if(mode!=='roll'||$modal.open)return;
+  mode='rolling';g.die=randomDie();g.rolls++;write(KEY,g);
+  status('擲骰中…',name(g.t),'擲骰中');
+  const id=epoch;
+  $('dice').classList.add('rolling');
+  for(let i=0;i<4;i++){
+    if(!reduced)die((g.die+i+1)%6+1);
+    playNote(340+90*i,0,.055,.035);
+    await pause(fast?43:85);
+    if(epoch!==id)return;
+  }
+  $('dice').classList.remove('rolling');die(g.die);
+  if(await later(35,id))afterRoll();
+}
+function benefit(m){
+  if(m.to===57)return '到終點';
+  if(m.from<0)return '起飛';
+  if(m.captures.length)return '撞機';
+  if(m.path.some(s=>s.kind==='fly'))return '飛捷徑';
+  if(m.path.some(s=>s.kind==='jump'))return '跳格';
+  if(m.path.some(s=>s.pos===57))return '回彈';
+  return '前進';
+}
+async function afterRoll(){
+  mode='rolled';
+  const t=g.t, n=g.die;
+  legal=Flight.moves(g.positions,t,n,minLaunch);
+  draw();
+  if(!legal.length){
+    status(n+' 點，未能起飛',launchRule(),'換隊中');
+    if(await later(680))advance();
+    return;
+  }
+  const cpu=seats[t]===2, unique=legal.filter((m,i)=>legal.findIndex(q=>q.from===m.from)===i);
+  if(cpu||unique.length===1){
+    const m=cpu?Flight.choose(g.positions,t,legal):legal[0];
+    status(`${n} 點 · ${m.plane+1} 號機${benefit(m)}`,cpu?'電腦自動行棋':'只有一種走法，自動行棋','飛行中');
+    if(await later(350))move(m);
+  }else{
+    mode='choose';
+    status('揀一架飛機',`擲到 ${n} 點，撳棋盤或下方按鈕`,'');
+    $('moves').innerHTML=unique.map(m=>`<button class="move" data-plane="${m.plane}"><span>${m.plane+1} 號</span><small>${benefit(m)}</small></button>`).join('');
+    draw();
+  }
+}
+function advance(){
+  g.bonus=g.die===6;
+  if(!g.bonus){
+    const order=active(),next=(order.indexOf(g.t)+1)%order.length;
+    g.t=order[next];if(g.t===seats.indexOf(1))g.round++;
+  }
+  g.die=null;turn();
+}
+function selectPlane(i){
+  if(mode!=='choose'||$modal.open)return;
+  const m=legal.find(m=>m.plane===i);if(m)move(m);
+}
+function flightClick(e){
+  const button=e.target.closest('[data-plane]');
+  if(button)selectPlane(Number(button.dataset.plane));
+}
+$('pieces').onclick=$('moves').onclick=flightClick;
+$('start').onclick=()=>{if(enabled(seats))start()};
+$('roll').onclick=()=>{if(g&&seats[g.t]===1)roll()};
+function burst(t,[x,y],n=13){
+  if(reduced)return;
+  for(let i=0;i<n;i++){
+    const item=document.createElement('span'), a=i*2*Math.PI/n, r=(n>20?64:13)*(Math.random()*.6+.4);
+    item.style.cssText=`position:absolute;left:${x/8}%;top:${y/8}%;width:1.3%;height:2.2%;border-radius:18%;background:${teams[(t+i)%4].color};`;
+    $('fx').append(item);
+    const w=$('board').clientWidth/100;
+    const anim=item.animate([{transform:'scale(.6)',opacity:1},{opacity:1,offset:.6},{transform:`translate(${Math.cos(a)*r*w}px,${Math.sin(a)*r*w+w*6}px) rotate(${i*123}deg)`,opacity:0}],{duration:n>20?1450:530,easing:'ease-out'});
+    anim.onfinish=()=>item.remove();
+  }
+}
+async function animatePiece(t,plane,from,path,id){
+  const token=document.createElement('button');
+  token.className='moving';token.disabled=true;token.setAttribute('aria-hidden','true');
+  $('pieces').append(token);
+  let [x,y]=coords(t,from,plane);
+  for(const [i,{pos,kind}] of path.entries()){
+    const [nx,ny]=coords(t,pos,plane);
+    const angle=Math.atan2(ny-y,nx-x)*180/Math.PI+90;
+    token.innerHTML=sprite(t,angle);
+    const quick=kind==='step', duration=reduced?15:(quick?108:kind==='fly'?430:315)/(fast?2:1);
+    if(kind==='fly'||kind==='jump'){
+      status(kind==='fly'?'飛越捷徑！':'同色跳格！',kind==='fly'?'飛前 12 格':'再跳前 4 格','飛行中');
+      chime(587,784,988);
+    }else if(kind==='launch')chime(523,659,784);
+    else playNote(440+i*38,0,.06,.028);
+    token.style.left=nx/8+'%';token.style.top=ny/8+'%';
+    if(!reduced){
+      const flight=token.animate([
+        {left:x/8+'%',top:y/8+'%',transform:'scale(1)'},
+        {left:(x+nx)/16+'%',top:(y+ny)/16+'%',transform:`translateY(${quick?-10:-28}%) scale(${quick?1.12:1.5})`},
+        {left:nx/8+'%',top:ny/8+'%',transform:'scale(1)'}],
+        {duration,easing:quick?'linear':'ease-in-out'});
+      await flight.finished.catch(()=>{});
+    }
+    if(!await later(0,id))return;
+    x=nx;y=ny;
+  }
+  token.remove();
+}
+async function move(m){
+  const id=epoch,t=g.t;
+  mode='moving';
+  status(`${g.die} 點 · ${m.plane+1} 號機${benefit(m)}`,teams[t].name+'飛行中','飛行中');
+  draw(m.plane);
+  await animatePiece(t,m.plane,m.from,m.path,id);
+  if(id!==epoch)return;
+  g.positions=Flight.apply(g.positions,t,m);
+  draw();showTurn();
+  const arrived=m.to===57,captured=m.captures.length;
+  if(arrived||captured){
+    const loc=coords(t,m.to);
+    burst(t,loc);
+    if(arrived){chime(523,659,784,1047);status('飛抵終點！',teams[t].name+`已有 ${g.positions[t].filter(p=>p===57).length} 架到達`,'已抵達')}
+    else{chime(330,247,196);status('撞機！',`${teams[m.captures[0].team].name} ${captured} 架飛機返回機場`,'撞機')}
+  }
+  if(g.positions[t].every(p=>p===57)){
+    erase(KEY);mode='won';burst(t,[400,400],58);chime(523,659,784,988,1047,1318);
+    winner();return;
+  }
+  if(await later(arrived||captured?1000:m.path.some(s=>s.kind!=='step')?380:195,id))advance();
+}
+function modal(html,noClose=false){
+  $('modalContent').innerHTML=html;
+  $('close').hidden=noClose;
+  if(!$modal.open)$modal.showModal();
+}
+function winner(){
+  modal(`<div class="winner" style="${vars(g.t)}">${mini(g.t)}<h2 id="modalTitle">${teams[g.t].name}勝出！</h2>
+    <p>${name(g.t)} 喺第 ${g.round} 輪率先將<br>全部 4 架飛機送到終點。</p></div>
+    <button class="primary" id="again">再玩一局</button><button class="secondary" id="settings">更改設定</button>`,true);
+  $('again').onclick=()=>{$modal.close();start()};
+  $('settings').onclick=()=>{$modal.close();goHome()};
+}
+function rules(){
+  modal(`<h2 id="modalTitle">飛行棋玩法</h2>
+    <ol>
+    <li><b>揀隊伍</b>　1 至 4 人同機輪流玩。開局前撳隊名，可以改做真人、電腦或留空。</li>
+    <li><b>起飛</b>　${launchRule()}，將一架飛機放上起飛位，下一次先向前行。每次擲到 6 都可以再擲。</li>
+    <li><b>行棋</b>　順時針行，撳亮起嘅飛機或下方按鈕選機。同一起點嘅飛機，下面只列一架。得一種行法時會自動行棋。</li>
+    <li><b>跳格同捷徑</b>　停喺同色圓格可跳前 4 格，每步限一次。遇到同色飛機圖案，可沿虛線飛前 12 格。兩者可以連用，入終點直路嘅入口格除外。</li>
+    <li><b>撞機</b>　同隊可以疊埋。最後停喺對手嘅格仔，嗰格所有對手機都要返機場。飛過就唔計。</li>
+    <li><b>勝出</b>　繞場一圈，沿自己顏色嘅直路入中央終點。點數要啱啱好，多咗就向後行。最先有 4 架到達嘅隊伍勝出。</li>
+    </ol>
+    ${g?'':`<div class="launchOpts">起飛點數 ${[4,5,6].map(v=>`<button data-min="${v}" aria-pressed="${minLaunch===v}">${v}${v<6?'+':''}</button>`).join('')}</div>`}
+    <button class="primary" id="done">知道啦</button>`);
+  $('done').onclick=()=>$modal.close();
+  $modal.querySelectorAll('[data-min]').forEach(b=>b.onclick=()=>{
+    minLaunch=Number(b.dataset.min);saveSettings();playNote();rules();$('modalContent').querySelector(`[data-min="${minLaunch}"]`).focus({preventScroll:true});
+  });
+}
+$('help').onclick=rules;
+$('home').onclick=()=>{
+  modal(`<h2 id="modalTitle">返回遊戲設定？</h2><p>呢局會結束，現有進度會清除。</p><button class="primary" id="keepGoing">繼續玩</button><button class="secondary" id="leave">結束並返回設定</button>`);
+  $('keepGoing').onclick=()=>$modal.close();
+  $('leave').onclick=()=>{$modal.close();goHome()};
+};
+$('close').onclick=()=>$modal.close();
+$modal.oncancel=e=>{if(mode==='won')e.preventDefault()};
+$modal.onclick=e=>{
+  if(e.target!==$modal||mode==='won')return;
+  const r=$modal.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$modal.close();
+};
+document.addEventListener('keydown',e=>{
+  if(e.repeat||$modal.open||e.altKey||e.ctrlKey||e.metaKey||!g||seats[g.t]!==1)return;
+  if(e.code==='Space'&&mode==='roll'&&(!e.target.closest('button')||e.target.id==='roll')){
+    e.preventDefault();roll();
+  }
+  if(/^[1-4]$/.test(e.key))selectPlane(Number(e.key)-1);
+});
+function valid(g){
+  return g&&goodSeats(g.seats)&&[4,5,6].includes(g.minLaunch)&&Number.isInteger(g.t)&&g.seats[g.t]&&
+    (g.die===null||Number.isInteger(g.die)&&g.die>=1&&g.die<=6)&&Number.isInteger(g.round)&&g.round>0&&Number.isInteger(g.rolls)&&
+    Array.isArray(g.positions)&&g.positions.length===4&&g.positions.every((f,t)=>Array.isArray(f)&&f.length===4&&f.some(p=>p!==57)&&f.every(p=>Number.isInteger(p)&&p>=-1&&p<=57&&(g.seats[t]||p===-1)));
+}
+soundButton();
+const previous=read(KEY);
+if(valid(previous)){
+  seats=previous.seats;minLaunch=previous.minLaunch;start(previous);
+}else setup();
+
+</script>
+<script>if(location.protocol==="https:" && "serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});</script></body>
+</html>
