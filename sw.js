@@ -1,4 +1,4 @@
-const name='hk-game-night-47a9a62817aa', files=['./index.html','./flight.html','./mahjong.html','./party.html','./cards.html','./boards.html','./ludo.html','./riichi.html','./club.png','./manifest.webmanifest'];
+const name='hk-game-night-41e98cba558d', files=['./index.html','./flight.html','./mahjong.html','./party.html','./cards.html','./boards.html','./ludo.html','./riichi.html','./club.png','./manifest.webmanifest'];
 self.addEventListener('install',ev=>ev.waitUntil((async()=>{
   const cache=await caches.open(name);
   await cache.addAll(files.map(f=>new Request(f,{cache:'reload'})));
